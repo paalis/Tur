@@ -53,7 +53,6 @@ const INNHOLD = {
       "Legitimasjon og bankkort",
       "Mobil og lader",
       "Powerbank (kulde tapper batteriet)",
-      "Medisiner",
     ]},
     { kategori: "Klær", ting: [
       "Ullundertøy, 2 sett",
