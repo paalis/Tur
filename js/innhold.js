@@ -49,36 +49,28 @@ const INNHOLD = {
   ],
 
   pakkeliste: [
-    { kategori: "Klær", ting: [
-      "Ullundertøy – overdel og underdel",
-      "Ullsokker (3 par)",
-      "Varm genser eller fleece",
-      "Varm vinterjakke",
-      "Varm bukse / vindtett bukse",
-      "Lue",
-      "Hals eller buff",
-      "Votter + tynne vanter under",
-      "Gode vintersko med godt grep",
-      "Brodder",
-      "Et fint antrekk til middag ute",
-      "Badetøy",
-      "Pysj",
-    ]},
-    { kategori: "Toalettsaker", ting: [
-      "Tannbørste og tannkrem",
-      "Fuktighetskrem og leppepomade",
-      "Sminke og hudpleie",
-      "Medisiner",
-    ]},
-    { kategori: "Elektronikk", ting: [
+    { kategori: "Viktigst", ting: [
+      "Legitimasjon og bankkort",
       "Mobil og lader",
       "Powerbank (kulde tapper batteriet)",
-      "Hodelykt",
-      "Kamera",
+      "Medisiner",
     ]},
-    { kategori: "Viktig", ting: [
-      "Legitimasjon (førerkort eller pass)",
-      "Bankkort",
+    { kategori: "Klær", ting: [
+      "Ullundertøy, 2 sett",
+      "Ullsokker, 3 par",
+      "Ullgenser eller fleece",
+      "Vinterjakke",
+      "Varm, vindtett bukse",
+      "Lue, hals og votter",
+      "Vintersko med godt grep",
+      "Brodder",
+      "Hverdagsklær, undertøy og pysj",
+      "Et fint antrekk til middag ute",
+      "Badetøy",
+    ]},
+    { kategori: "Toalettsaker", ting: [
+      "Tannbørste og toalettsaker",
+      "Sminke og hudpleie, med fet krem og leppepomade mot kulda",
     ]},
   ],
 
