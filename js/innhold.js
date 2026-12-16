@@ -19,7 +19,7 @@ const INNHOLD = {
     "Hold av fredag 8. til søndag 10. januar",
     "Ta fri fra jobb fredag 8. januar",
     "Vi er hjemme igjen søndag kveld",
-    "Vi reiser med liten bagasje – pakk lett",
+    "Innsjekket bagasje er inkludert – du kan ta med koffert",
   ],
 
   // Daglige hint (vises fra tidspunktet)
