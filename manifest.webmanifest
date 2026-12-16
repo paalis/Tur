@@ -1,0 +1,9 @@
+{
+  "name": "Julegaven din",
+  "short_name": "Julegaven",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14112b",
+  "theme_color": "#14112b",
+  "icons": [{ "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
