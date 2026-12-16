@@ -14,12 +14,22 @@ const INNHOLD = {
   avreise: "2027-01-08T06:25",
   hjemkomst: "2027-01-10T22:00",
 
-  // Det hun trenger å vite med en gang
+  // Billetten øverst. «Til» fylles inn automatisk når destinasjonen avsløres.
+  billett: [
+    ["Passasjer", "Deg"],
+    ["Reiser med", "Meg"],
+    ["Fra", "Trondheim"],
+    ["Til", null],
+    ["Utreise", "Fredag 8. januar"],
+    ["Hjemreise", "Søndag 10. januar"],
+    ["Bagasje", "Koffert inkludert"],
+    ["Sete", "Ved siden av meg"],
+  ],
+
+  // Står nederst på billetten
   holdAv: [
-    "Hold av fredag 8. til søndag 10. januar",
-    "Ta fri fra jobb fredag 8. januar",
-    "Vi er hjemme igjen søndag kveld",
-    "Innsjekket bagasje er inkludert – du kan ta med koffert",
+    "Ta fri fra jobb fredag 8. januar.",
+    "Vi er hjemme igjen søndag kveld.",
   ],
 
   // Daglige hint (vises fra tidspunktet)

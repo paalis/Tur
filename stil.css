@@ -1,237 +1,283 @@
+/* Flyplass midt på vinteren før avsløringen, polarnatt og nordlys etter.
+   Alle farger går gjennom variablene, så temaet byttes med én klasse på <body>. */
 :root {
-  color-scheme: dark;
-  --natt: #14112b;
-  --natt-2: #1d1940;
-  --kort: rgba(255, 255, 255, 0.06);
-  --kant: rgba(255, 255, 255, 0.1);
-  --tekst: #f4efe6;
-  --dempet: #b3acc9;
-  --gull: #e8b65a;
-  --rod: #c0414e;
-  --nordlys: #7cf2c0;
-  --aksent: var(--gull);
+  --papir: #eef1f4;      /* kald snøhvit */
+  --papir-2: #e1e6ec;    /* billettstubb */
+  --blekk: #1c2541;      /* blekkblå, som trykket på en billett */
+  --blekk-2: #56617a;
+  --linje: rgba(28, 37, 65, 0.16);
+  --tavle: #202329;      /* tavlegrafitt */
+  --flap: #2c3038;
+  --flap-tekst: #f3f1ea;
+  --signal: #ffc72c;     /* skiltgul */
+  --lyng: #a4243b;       /* tyttebær */
 
-  /* Kurver fra animate-skillen – ikke lag nye */
+  --tittel: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --tekst: "Overpass", system-ui, sans-serif;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --tema: 1.4s var(--ease-out);
 }
-body.avslort { --aksent: var(--nordlys); }
+body.nordlys {
+  color-scheme: dark;
+  --papir: #08202b;      /* polarnatt */
+  --papir-2: #0d2d3a;
+  --blekk: #e6f2f1;      /* snø */
+  --blekk-2: #98b6ba;
+  --linje: rgba(230, 242, 241, 0.14);
+  --tavle: rgba(3, 14, 20, 0.72);
+  --flap: #10303b;
+  --flap-tekst: #e6f2f1;
+  --signal: #6ef3b0;     /* nordlysgrønn */
+  --lyng: #9b7bff;       /* fiolett */
+}
 
 * { box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent; /* ingen grå blink ved trykk */
-  background: var(--natt);
+  -webkit-tap-highlight-color: transparent;
+  background: var(--papir);
+  transition: background-color var(--tema);
 }
 body {
   margin: 0;
   min-height: 100svh;
-  color: var(--tekst);
-  font: 16px/1.55 Inter, system-ui, sans-serif;
-}
-body.laast-scroll { overflow: hidden; }
-
-/* ---------- Bakgrunn ----------
-   To lag: varmt julelys før avsløring, nordlys etter. Laget byttes med opacity,
-   og nordlyset beveger seg med transform – ingen filter som må males på nytt. */
-.himmel { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-  background: linear-gradient(var(--natt), var(--natt-2)); }
-.himmel::before, .himmel::after { content: ""; position: absolute; inset: -20%; }
-.himmel::before {
-  background:
-    radial-gradient(45% 30% at 80% 15%, rgba(232, 182, 90, 0.2), transparent 70%),
-    radial-gradient(40% 30% at 15% 90%, rgba(192, 65, 78, 0.2), transparent 70%);
-  transition: opacity 1.2s var(--ease-out);
-}
-.himmel::after {
-  background:
-    radial-gradient(55% 28% at 35% 18%, rgba(124, 242, 192, 0.32), transparent 70%),
-    radial-gradient(40% 25% at 75% 25%, rgba(150, 110, 255, 0.28), transparent 70%),
-    linear-gradient(#0b1026, #121a3a);
-  opacity: 0;
-  transition: opacity 1.6s var(--ease-out);
-}
-body.avslort .himmel::before { opacity: 0; }
-body.avslort .himmel::after { opacity: 1; animation: nordlys 18s var(--ease-in-out) infinite alternate; }
-@keyframes nordlys {
-  from { transform: translate3d(-4%, 0, 0) scale(1); }
-  to   { transform: translate3d(4%, 3%, 0) scale(1.08); }
+  background: var(--papir);
+  color: var(--blekk);
+  font: 17px/1.55 var(--tekst);
+  transition: background-color var(--tema), color var(--tema);
 }
 
 main {
-  max-width: 560px;
+  position: relative;
+  max-width: 34rem;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 40px) calc(env(safe-area-inset-right, 0px) + 18px)
-           calc(env(safe-area-inset-bottom, 0px) + 40px) calc(env(safe-area-inset-left, 0px) + 18px);
+  padding: calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-right, 0px) + 16px)
+           calc(env(safe-area-inset-bottom, 0px) + 48px) calc(env(safe-area-inset-left, 0px) + 16px);
 }
 
-/* Inngang ved første lasting: én gang, kort forsinkelse mellom blokkene */
-.inngang .blokk { animation: inn 400ms var(--ease-out) both; }
-.inngang .blokk:nth-child(2) { animation-delay: 60ms; }
-.inngang .blokk:nth-child(3) { animation-delay: 110ms; }
-.inngang .blokk:nth-child(4) { animation-delay: 150ms; }
-.inngang .blokk:nth-child(n+5) { animation-delay: 180ms; }
-@keyframes inn { from { opacity: 0; transform: translateY(10px); } }
+/* ---------- Nordlyset: tre myke bånd som driver sakte bak alt ---------- */
+.nordlys-himmel {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  opacity: 0; transition: opacity 2.4s var(--ease-out);
+}
+body.nordlys .nordlys-himmel { opacity: 1; }
+main { z-index: 1; }
+.nordlys-himmel i {
+  position: absolute; left: -30%; width: 160%; height: 42vh; border-radius: 50%;
+  filter: blur(48px); opacity: 0.55; will-change: transform;
+}
+.nordlys-himmel i:nth-child(1) { top: -12vh; background: radial-gradient(closest-side, #6ef3b0, transparent); animation: drift 22s var(--ease-in-out) infinite alternate; }
+.nordlys-himmel i:nth-child(2) { top: 2vh; height: 30vh; background: radial-gradient(closest-side, #3fd6c4, transparent); opacity: 0.4; animation: drift 28s var(--ease-in-out) -9s infinite alternate-reverse; }
+.nordlys-himmel i:nth-child(3) { top: -6vh; left: 10%; width: 110%; background: radial-gradient(closest-side, #9b7bff, transparent); opacity: 0.35; animation: drift 34s var(--ease-in-out) -4s infinite alternate; }
+@keyframes drift {
+  from { transform: translate3d(-8%, 0, 0) rotate(-6deg) scaleY(0.8); }
+  to   { transform: translate3d(8%, 4vh, 0) rotate(4deg) scaleY(1.15); }
+}
 
-.topp { text-align: center; margin-bottom: 28px; }
-.til { color: var(--dempet); letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; margin: 0 0 10px; }
+/* ---------- Avgangstavla ---------- */
+.tavle {
+  background: var(--tavle);
+  color: var(--flap-tekst);
+  border-radius: 10px;
+  padding: 14px 14px 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 rgba(0, 0, 0, 0.25);
+  transition: background-color var(--tema);
+}
+body.nordlys .tavle { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--linje); }
+.tavle-topp { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.tavle h2 {
+  margin: 0; font: 700 1.15rem/1 var(--tittel); letter-spacing: 0.02em; color: var(--signal);
+  transition: color var(--tema);
+}
+.klokke { font: 700 1.15rem/1 var(--tittel); font-variant-numeric: tabular-nums; opacity: 0.8; }
+.tavle-rad { display: grid; grid-template-columns: auto 1fr; gap: 14px; }
+.tavle-etikett { display: block; font-size: 0.75rem; opacity: 0.6; margin-bottom: 5px; }
+
+.flapper { display: flex; gap: 3px; }
+.flap {
+  position: relative; flex: 1 1 0; min-width: 0; max-width: 2.1rem;
+  display: grid; place-items: center;
+  height: 2.6rem;
+  background: var(--flap);
+  border-radius: 3px;
+  font: 800 1.7rem/1 var(--tittel);
+  color: var(--flap-tekst);
+  transform-origin: 50% 50%;
+  transition: background-color var(--tema), color var(--tema);
+}
+.tavle-rad > div:first-child .flap { width: 1.35rem; flex: none; }
+/* Den tynne splitten midt på hver rute */
+.flap::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.flap.vend { animation: vend 70ms linear; }
+@keyframes vend { from { transform: scaleY(0.6); } }
+
+.tavle-merknad {
+  margin: 12px 0 0; font: 700 1.05rem/1.2 var(--tittel); letter-spacing: 0.02em;
+  color: var(--signal); font-variant-numeric: tabular-nums;
+  transition: color var(--tema);
+}
+
+/* ---------- Hold inne-knappen på tavla ---------- */
+.hold {
+  position: relative; overflow: hidden; display: block; width: 100%;
+  margin-top: 16px; min-height: 56px; padding: 0 16px;
+  border: 1.5px solid var(--signal); border-radius: 6px;
+  background: transparent; color: var(--flap-tekst);
+  font: 700 1.15rem/1 var(--tittel); letter-spacing: 0.02em;
+  cursor: pointer; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  transition: transform 160ms var(--ease-out), opacity 300ms var(--ease-out);
+}
+.hold:active, .hold.holdes { transform: scale(0.98); }
+.hold:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.hold.ferdig { opacity: 0; }
+.hold-tekst { position: relative; }
+.hold-fyll {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: var(--signal); color: var(--tavle);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 200ms var(--ease-out);
+}
+.hold.holdes .hold-fyll, .hold.ferdig .hold-fyll { clip-path: inset(0 0 0 0); transition: clip-path var(--hold, 2s) linear; }
+
+/* ---------- Intro ---------- */
+.intro { padding: 36px 4px 24px; }
 h1 {
-  font-family: Fraunces, Georgia, serif; font-weight: 400;
-  font-size: clamp(2rem, 8vw, 2.8rem); line-height: 1.1; margin: 0 0 26px;
+  margin: 0 0 12px;
+  font: 800 clamp(2.6rem, 13vw, 3.6rem)/0.95 var(--tittel);
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
-h1 em { font-style: italic; color: var(--aksent); transition: color 1.2s var(--ease-out); }
-.sted { white-space: nowrap; }
-.bokstav { display: inline-block; }
+.intro p { margin: 0; max-width: 30rem; color: var(--blekk-2); transition: color var(--tema); }
 
-/* Destinasjonen skrives fram bokstav for bokstav når hun slipper knappen */
-h1.venter .bokstav { opacity: 0; }
-h1.spill .bokstav {
-  animation: bokstav 700ms var(--ease-out) both;
-  animation-delay: calc(250ms + var(--i) * 70ms);
+/* ---------- Billetten ---------- */
+.billett {
+  --hakk: 11px;
+  position: relative;
+  background: #fff;
+  color: #1c2541;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(28, 37, 65, 0.08), 0 8px 24px -12px rgba(28, 37, 65, 0.25);
+  transition: background-color var(--tema), color var(--tema), box-shadow var(--tema);
 }
-@keyframes bokstav {
-  from { opacity: 0; transform: translateY(0.35em) scale(0.96); filter: blur(8px); }
+body.nordlys .billett { background: var(--papir-2); color: var(--blekk); box-shadow: inset 0 0 0 1px var(--linje); }
+.billett::before {
+  /* Tyttebærrød stripe langs kanten, som på en gammel flybillett */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+  background: var(--lyng); border-radius: 10px 0 0 10px; transition: background-color var(--tema);
+}
+.felter { margin: 0; padding: 18px 18px 16px 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.felt dt { font-size: 0.8rem; color: #56617a; transition: color var(--tema); }
+body.nordlys .felt dt { color: var(--blekk-2); }
+.felt dd { margin: 2px 0 0; font: 700 1.3rem/1.1 var(--tittel); letter-spacing: 0.01em; }
+.felt dd.hemmelig {
+  /* Sladdet, som en hemmelig linje */
+  color: transparent; background: currentColor; border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, #1c2541 0 6px, #2e3a5c 6px 12px);
+  width: max-content; padding: 0 4px;
+}
+.perforering {
+  position: relative; height: var(--hakk); margin: 0 0 0 0;
+  background: radial-gradient(circle at 0 50%, var(--papir) calc(var(--hakk) - 1px), transparent var(--hakk)) left / var(--hakk) 100% no-repeat,
+              radial-gradient(circle at 100% 50%, var(--papir) calc(var(--hakk) - 1px), transparent var(--hakk)) right / var(--hakk) 100% no-repeat;
+  transition: background var(--tema);
+}
+.perforering::after {
+  content: ""; position: absolute; left: calc(var(--hakk) + 6px); right: calc(var(--hakk) + 6px); top: 50%;
+  border-top: 2px dashed rgba(28, 37, 65, 0.2);
+}
+body.nordlys .perforering::after { border-top-color: var(--linje); }
+.stubb { margin: 0; padding: 12px 18px 16px 26px; list-style: none; font-size: 0.95rem; }
+.stubb li { padding-left: 18px; position: relative; }
+.stubb li::before { content: "✓"; position: absolute; left: 0; color: var(--lyng); font-weight: 700; transition: color var(--tema); }
+
+/* ---------- Seksjoner ---------- */
+.seksjon { padding: 40px 4px 0; }
+.seksjon h2 { margin: 0 0 14px; font: 800 1.9rem/1 var(--tittel); }
+.seksjon h3 { margin: 0; font-size: 1rem; }
+
+.beskjeder, .tidslinje { list-style: none; margin: 0; padding: 0; }
+.beskjeder li {
+  display: grid; grid-template-columns: 4.2rem 1fr; gap: 12px; align-items: baseline;
+  padding: 12px 0; border-top: 1px solid var(--linje); transition: border-color var(--tema);
+}
+.beskjeder li:last-child { border-bottom: 1px solid var(--linje); }
+.beskjeder time, .tidslinje time {
+  font: 700 1rem/1.2 var(--tittel); color: var(--blekk-2); letter-spacing: 0.02em; transition: color var(--tema);
 }
 
-.under { color: var(--dempet); margin: 12px 0 0; }
-.stor-tekst { font-family: Fraunces, Georgia, serif; font-size: 1.6rem; margin: 0; }
-
-.nedtelling { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.tall {
-  background: var(--kort); border: 1px solid var(--kant); border-radius: 14px;
-  padding: 14px 4px 10px; display: flex; flex-direction: column; align-items: center;
+.tidslinje li { position: relative; padding: 0 0 22px 22px; border-left: 2px solid var(--linje); margin-left: 5px; transition: border-color var(--tema); }
+.tidslinje li::before {
+  content: ""; position: absolute; left: -7px; top: 4px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--papir); border: 2px solid var(--lyng); transition: background-color var(--tema), border-color var(--tema);
 }
-.tall span { font-family: Fraunces, Georgia, serif; font-size: 2rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
-.tall small { color: var(--dempet); font-size: 0.75rem; margin-top: 6px; }
+.tidslinje li:last-child { padding-bottom: 4px; }
+.tidslinje time { display: block; font-size: 0.9rem; margin-bottom: 2px; }
+.tidslinje p { margin: 4px 0 0; }
 
-.kort {
-  background: var(--kort); border: 1px solid var(--kant); border-radius: 20px;
-  padding: 20px 20px 18px; margin-bottom: 16px;
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+.ny {
+  display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 4px;
+  background: var(--signal); color: #1c2541;
+  font: 700 0.8rem/1.5 var(--tittel); letter-spacing: 0.03em; vertical-align: 0.1em;
+  transition: background-color var(--tema);
 }
-h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 1.3rem; margin: 0 0 12px; }
-h3 { margin: 0 0 4px; font-size: 1rem; }
-.dempet { color: var(--dempet); }
-.liten { font-size: 0.85rem; }
-
-.punkter, .hint { margin: 0; padding-left: 1.2em; }
-.punkter li, .hint li { margin: 6px 0; }
-.punkter li::marker { color: var(--aksent); }
-.hint li::marker { color: var(--aksent); font-weight: 600; }
-
-.melding { border-left: 3px solid var(--aksent); padding: 2px 0 2px 14px; margin-bottom: 16px; }
-.melding p { margin: 0; color: #e6e0f2; }
-
-/* Nytt siden sist: avdukes fra uskarpt, etter at kortene har kommet inn */
-.ny { animation: avduk 600ms var(--ease-out) 300ms both; }
-@keyframes avduk { from { opacity: 0; transform: translateY(6px); filter: blur(6px); } }
-.merke {
-  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px;
-  background: var(--aksent); color: var(--natt);
-  font: 600 0.68rem/1.6 Inter, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase;
-  vertical-align: 0.15em;
-}
-
-.laast {
-  display: flex; align-items: center; gap: 10px; margin-top: 12px;
-  padding: 10px 14px; border-radius: 12px; border: 1px dashed var(--kant);
-  color: var(--dempet); font-size: 0.9rem;
-}
+.neste { margin: 14px 0 0; color: var(--blekk-2); font-size: 0.95rem; transition: color var(--tema); }
 
 /* ---------- Pakkeliste ---------- */
-.pakk-topp { display: flex; justify-content: space-between; align-items: baseline; }
-.fremdrift { height: 6px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+.pakk-topp { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#pakk-tall { color: var(--blekk-2); font-size: 0.95rem; white-space: nowrap; }
+.fremdrift { height: 4px; background: var(--linje); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
 .fremdrift div {
-  height: 100%; background: var(--aksent); border-radius: 99px;
+  height: 100%; background: var(--lyng);
   transform: scaleX(0); transform-origin: left;
-  transition: transform 300ms var(--ease-out);
+  transition: transform 300ms var(--ease-out), background-color var(--tema);
 }
-.kategori { color: var(--dempet); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 18px 0 4px; }
+.kategori { margin: 22px 0 2px !important; font: 700 1.1rem/1.2 var(--tittel) !important; color: var(--blekk-2); }
 .pakk { list-style: none; margin: 0; padding: 0; }
 .pakk label {
-  display: flex; gap: 12px; align-items: center;
-  min-height: 44px; padding: 8px 10px; margin: 0 -10px; border-radius: 10px;
-  cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05);
-  touch-action: manipulation;                  /* ingen 300 ms ventetid */
-  -webkit-user-select: none; user-select: none; /* langt trykk markerer ikke teksten */
+  display: flex; gap: 14px; align-items: center;
+  min-height: 48px; padding: 8px 8px; margin: 0 -8px; border-radius: 6px;
+  cursor: pointer; border-bottom: 1px solid var(--linje);
+  touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: background-color 120ms ease;
 }
-.pakk label:active { background-color: rgba(255,255,255,0.06); }
-@media (hover: hover) and (pointer: fine) {
-  .pakk label:hover { background-color: rgba(255,255,255,0.04); }
-}
+.pakk label:active { background-color: var(--linje); }
+@media (hover: hover) and (pointer: fine) { .pakk label:hover { background-color: var(--linje); } }
 .pakk input {
   appearance: none; -webkit-appearance: none; flex: none; margin: 0;
-  width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--dempet);
+  width: 22px; height: 22px; border-radius: 4px; border: 2px solid var(--blekk-2);
   display: grid; place-items: center;
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out);
 }
 .pakk label:active input { transform: scale(0.9); }
 .pakk input::after {
-  content: "✓"; color: var(--natt); font-weight: 700; font-size: 14px;
-  opacity: 0; transform: scale(0.6);
+  content: ""; width: 6px; height: 11px; margin-top: -2px;
+  border: solid var(--papir); border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0.5); opacity: 0;
   transition: opacity 150ms var(--ease-out), transform 200ms var(--ease-out);
 }
-.pakk input:checked { background-color: var(--aksent); border-color: var(--aksent); }
-.pakk input:checked::after { opacity: 1; transform: scale(1); }
-.pakk input + span {
-  text-decoration: line-through; text-decoration-color: transparent;
-  transition: color 200ms ease, text-decoration-color 200ms ease;
-}
-.pakk input:checked + span { color: var(--dempet); text-decoration-color: var(--dempet); }
-.pakk input:focus-visible { outline: 2px solid var(--aksent); outline-offset: 2px; }
+.pakk input:checked { background-color: var(--blekk); border-color: var(--blekk); }
+.pakk input:checked::after { opacity: 1; transform: rotate(45deg) scale(1); }
+.pakk input + span { text-decoration: line-through; text-decoration-color: transparent; transition: color 200ms ease, text-decoration-color 200ms ease; }
+.pakk input:checked + span { color: var(--blekk-2); text-decoration-color: currentColor; }
+.pakk input:focus-visible { outline: 2px solid var(--lyng); outline-offset: 2px; }
 
-.bunn { text-align: center; color: var(--dempet); margin-top: 28px; font-family: Fraunces, Georgia, serif; }
+.bunn { padding: 48px 4px 0; color: var(--blekk-2); font: 700 1.1rem/1 var(--tittel); }
 
-/* ---------- Avsløringen ved gaten ---------- */
-.avsloring {
-  position: fixed; inset: 0; z-index: 10;
-  display: grid; place-items: center; text-align: center;
-  padding: calc(env(safe-area-inset-top, 0px) + 24px) 24px calc(env(safe-area-inset-bottom, 0px) + 24px);
-  background: radial-gradient(80% 60% at 50% 40%, #241e52, var(--natt) 70%);
-  overscroll-behavior: contain;
-  animation: inn-overlegg 500ms var(--ease-out) both;
-  transition: opacity 600ms var(--ease-out);
-}
-.avsloring.ut { opacity: 0; pointer-events: none; }
-@keyframes inn-overlegg { from { opacity: 0; } }
-.avsloring-innhold { max-width: 320px; }
-.avsloring h2 { font-weight: 400; font-size: 1.9rem; line-height: 1.15; margin: 0 0 36px; text-wrap: balance; }
-
-.hold {
-  position: relative; overflow: hidden;
-  width: 100%; min-height: 64px; border: 1.5px solid var(--gull); border-radius: 99px;
-  background: transparent; color: var(--tekst);
-  font: 600 1.05rem Inter, system-ui, sans-serif; letter-spacing: 0.02em;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  transition: transform 160ms var(--ease-out);
-}
-.hold:active, .hold.holdes { transform: scale(0.97); }
-.hold:focus-visible { outline: 2px solid var(--gull); outline-offset: 4px; }
-/* Fyllet: sakte og jevnt mens hun holder, kjapt tilbake hvis hun slipper */
-.hold-tekst { position: relative; }
-.hold-fyll {
-  position: absolute; inset: 0; background: var(--gull); color: var(--natt);
-  display: grid; place-items: center;
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 200ms var(--ease-out);
-}
-.hold.holdes .hold-fyll { clip-path: inset(0 0 0 0); transition: clip-path var(--hold, 2s) linear; }
-
-/* ---------- Redusert bevegelse: færre og mildere, ikke null ---------- */
+/* ---------- Redusert bevegelse ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .inngang .blokk, .ny { animation-name: tone; }
-  h1.spill .bokstav { animation: tone 500ms ease both; animation-delay: 150ms; }
-  body.avslort .himmel::after { animation: none; }
+  .nordlys-himmel i { animation: none; }
+  .flap.vend { animation: none; }
   .hold:active, .hold.holdes { transform: none; }
 }
-@keyframes tone { from { opacity: 0; } }
 
 body[data-forhand]::before {
   content: attr(data-forhand); position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-  background: var(--rod); color: white; text-align: center; font-size: 0.8rem;
+  background: var(--lyng); color: white; text-align: center; font-size: 0.8rem;
   padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px;
 }
