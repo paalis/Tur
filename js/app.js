@@ -280,7 +280,7 @@
     const ingress = avslort
       ? "Tre dager, bare oss to. Her finner du alt du trenger underveis."
       : flyplass
-        ? "Hvor vi skal, får du vite ved gaten på mellomlandingen. Til da følger tavla oss, og pakkelista ligger nederst."
+        ? "Hvor vi skal, får du vite snart. Til da følger tavla oss, og pakkelista ligger nederst."
         : "Hvor vi skal, er en hemmelighet en stund til. Her kommer det beskjeder underveis, og pakkelista ligger nederst.";
 
     app.innerHTML = `
