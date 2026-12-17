@@ -461,3 +461,55 @@ body[data-forhand]::before {
   background: var(--lyng); color: white; text-align: center; font-size: 0.8rem;
   padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px;
 }
+
+/* ---------- Hjemme: nedtelling og gavelapp ---------- */
+.nedtelling { padding: 18px 4px 0; text-align: center; }
+.nt-etikett {
+  margin: 0 0 6px; font: 700 0.95rem/1 var(--tittel); letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--signal);
+}
+.nt-tall { display: grid; grid-template-columns: repeat(var(--deler, 4), 1fr); gap: 6px; max-width: calc(var(--deler, 4) * 7rem); margin: 0 auto; }
+.nt-tall > div { display: grid; justify-items: center; }
+.nt-tall .tall {
+  font: 800 clamp(3.4rem, 19vw, 5.2rem)/0.9 var(--tittel); font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em; text-shadow: 0 6px 30px rgba(255, 199, 44, 0.18);
+}
+.nt-tall > div:last-child .tall { color: var(--blekk-2); }
+.nt-tall .enhet { margin-top: 4px; font-size: 0.85rem; color: var(--blekk-2); }
+.nt-pavei { margin: 0; font: 800 clamp(3.4rem, 19vw, 5.2rem)/0.95 var(--tittel); }
+.nt-dato { margin: 14px 0 0; font-size: 0.9rem; color: var(--blekk-2); }
+.nt-dato::first-letter { text-transform: uppercase; }
+body.hjemme .intro { padding-top: 28px; text-align: left; }
+
+/* Gavelapp: skrå hjørner, hull og en rød snor, som en lapp på en pakke */
+.lapp {
+  --skra: 26px;
+  position: relative; margin-left: 26px;
+  color: var(--billett-blekk);
+  filter: drop-shadow(0 14px 22px rgba(4, 8, 24, 0.45)) drop-shadow(0 2px 3px rgba(4, 8, 24, 0.3));
+  transform: rotate(-1.2deg);
+}
+.lapp-kort {
+  background: var(--billett);
+  border-radius: 0 10px 10px 0;
+  clip-path: polygon(var(--skra) 0, 100% 0, 100% 100%, var(--skra) 100%, 0 calc(100% - var(--skra)), 0 var(--skra));
+  -webkit-mask: radial-gradient(circle at 24px 50%, transparent 7px, #000 7.5px);
+          mask: radial-gradient(circle at 24px 50%, transparent 7px, #000 7.5px);
+  padding: 18px 18px 16px 52px;
+}
+.lapp-kort::before {
+  /* forsterkningsring rundt hullet */
+  content: ""; position: absolute; left: 13px; top: calc(50% - 11px); width: 22px; height: 22px;
+  border-radius: 50%; box-shadow: inset 0 0 0 3px #e8ebf2;
+}
+.lapp .felter { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.lapp-bunn {
+  margin: 16px 0 0; padding: 12px 0 0; list-style: none; font-size: 0.95rem;
+  border-top: 2px dashed rgba(28, 37, 65, 0.16);
+}
+.snor {
+  position: absolute; z-index: 1; left: -38px; top: calc(50% - 52px); width: 120px; height: 90px;
+  fill: none; stroke: var(--lyng); stroke-width: 3.5; stroke-linecap: round;
+  pointer-events: none; overflow: visible;
+}
+.lapp .felt.bred { grid-column: 1 / -1; }

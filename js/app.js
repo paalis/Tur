@@ -58,7 +58,7 @@
   let sistTilstand = "";
 
   function tilstand() {
-    const alle = [C.destinasjon.fra, C.avreise, C.hjemkomst, ...C.hint.map((h) => h.fra), ...C.tidslinje.map((t) => t.fra)];
+    const alle = [C.flyplass, C.drar, C.destinasjon.fra, C.avreise, C.hjemkomst, ...C.hint.map((h) => h.fra), ...C.tidslinje.map((t) => t.fra)];
     return alle.map((f) => (synlig(f) ? 1 : 0)).join("") + (venter() ? "v" : "") + (erAvslort() ? "a" : "");
   }
 
@@ -178,6 +178,43 @@
       </section>`;
   }
 
+  // ---------- hjemme: nedtelling og gavelapp, ingenting om fly ----------
+  const paFlyplass = () => apen(C.flyplass);
+
+  function nedtellingDeler() {
+    let ms = Math.max(0, tid(C.drar) - na());
+    const d = Math.floor(ms / 864e5); ms -= d * 864e5;
+    const t = Math.floor(ms / 36e5); ms -= t * 36e5;
+    const m = Math.floor(ms / 6e4); ms -= m * 6e4;
+    const deler = [[d, d === 1 ? "dag" : "dager"], [t, t === 1 ? "time" : "timer"], [m, "min"], [Math.floor(ms / 1e3), "sek"]];
+    return d > 0 ? deler : deler.slice(1); // siste døgn: bare timer, min og sek
+  }
+  const nedtellingHtml = () => nedtellingDeler()
+    .map(([n, e]) => `<div><span class="tall">${String(n).padStart(2, "0")}</span><span class="enhet">${e}</span></div>`).join("");
+
+  function nedtelling() {
+    const pavei = apen(C.drar);
+    return `
+      <section class="nedtelling" aria-label="Nedtelling">
+        <p class="nt-etikett">${pavei ? "Nå er vi på vei" : "Vi drar om"}</p>
+        ${pavei ? `<p class="nt-pavei">God tur!</p>` : `<div class="nt-tall" id="nedtelling" role="timer" style="--deler:${nedtellingDeler().length}">${nedtellingHtml()}</div>`}
+        <p class="nt-dato">${esc(fmtLang.format(tid(C.drar)))}</p>
+      </section>`;
+  }
+
+  function gavelapp() {
+    const felt = C.lapp.map(([etikett, verdi]) => `
+      <div class="felt${etikett === "Når" ? " bred" : ""}"><dt>${esc(etikett)}</dt><dd class="${verdi === null ? "hemmelig" : ""}">${esc(verdi ?? "Hemmelig")}</dd></div>`).join("");
+    return `
+      <section class="lapp" aria-label="Gavelapp">
+        <svg class="snor" viewBox="0 0 120 90" aria-hidden="true"><path d="M62 52 C 40 42, 36 16, 12 2 M62 52 C 42 64, 22 60, 8 88"/></svg>
+        <div class="lapp-kort">
+          <dl class="felter">${felt}</dl>
+          <ul class="lapp-bunn">${C.holdAv.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        </div>
+      </section>`;
+  }
+
   // ---------- resten av siden ----------
   function billett() {
     const felt = C.billett.map(([etikett, verdi]) => {
@@ -237,18 +274,22 @@
     if (nye.size) { minne.sett.push(...nye); husk("sett"); }
     const prikk = (id) => (tegn.nye.has(id) ? `<span class="ny" title="Nytt">Ny</span>` : "");
 
+    const flyplass = paFlyplass();
+    document.body.classList.toggle("hjemme", !flyplass);
     const tittel = avslort ? `Vi skal til ${esc(tekst(C.destinasjon.navn))}.` : "God jul! Du skal ut og reise.";
     const ingress = avslort
       ? "Tre dager, bare oss to. Her finner du alt du trenger underveis."
-      : "Hvor vi skal, får du vite ved gaten på mellomlandingen. Til da kommer det beskjeder her, og pakkelista ligger nederst.";
+      : flyplass
+        ? "Hvor vi skal, får du vite ved gaten på mellomlandingen. Til da følger tavla oss, og pakkelista ligger nederst."
+        : "Hvor vi skal, er en hemmelighet en stund til. Her kommer det beskjeder underveis, og pakkelista ligger nederst.";
 
     app.innerHTML = `
-      ${tavle()}
+      ${flyplass ? tavle() : nedtelling()}
       <header class="intro">
         <h1>${tittel}</h1>
         <p>${ingress}</p>
       </header>
-      ${billett()}
+      ${flyplass ? billett() : gavelapp()}
 
       <section class="seksjon">
         <h2>Beskjeder</h2>
@@ -287,7 +328,8 @@
     `;
     pakkStatus();
     if (venter()) kobleHoldKnapp();
-    if (!tegn.vist) { tegn.vist = true; snurrInn(); }
+    // Tavla snurrer inn første gang den vises i hver økt
+    if (flyplass && !tegn.vist) { tegn.vist = true; snurrInn(); }
     sistAndre = andreNokkel();
     nettoppAvslort = false;
   }
@@ -368,6 +410,7 @@
   function tikk() {
     const t = tilstand();
     if (t !== sistTilstand) { sistTilstand = t; tegn(); return; }
+    const nt = document.getElementById("nedtelling"); if (nt) nt.innerHTML = nedtellingHtml();
     const m = document.getElementById("merknad"); if (m) m.textContent = merknad();
     const k = document.getElementById("klokke"); if (k) k.textContent = fmtKlokke.format(na()).replace(".", ":");
     const nokkel = andreNokkel();

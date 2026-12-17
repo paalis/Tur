@@ -11,11 +11,25 @@ const INNHOLD = {
   // Når destinasjonen avsløres og hva den er
   destinasjon: { fra: "2027-01-08T07:55", navn: s("PgcDCBSizg==") },
 
+  // Hjemme: nedtelling og gavelapp, uten et ord om fly.
+  // Flyplass: tavla og billetten dukker opp først når vi er på Værnes.
+  drar: "2027-01-08T04:50",     // vi drar hjemmefra
+  flyplass: "2027-01-08T05:20", // fremme på Værnes
+
   avreise: "2027-01-08T06:25",
   videre: "2027-01-08T08:35",   // Oslo–Tromsø. Avsløringen kommer 40 min før.
   hjemkomst: "2027-01-10T22:00",
 
-  // Billetten øverst. «Til» fylles inn automatisk når destinasjonen avsløres.
+  // Gavelappen som vises hjemme. «Hvor» er sladdet.
+  lapp: [
+    ["Til", "Ingrid"],
+    ["Fra", "Meg"],
+    ["Når", "Fredag 8. – søndag 10. januar"],
+    ["Hvor", null],
+    ["Pakk", "Én koffert"],
+  ],
+
+  // Billetten på flyplassen. «Til» fylles inn automatisk når destinasjonen avsløres.
   billett: [
     ["Passasjer", "Ingrid"],
     ["Reiser med", "Meg"],
@@ -34,7 +48,6 @@ const INNHOLD = {
 
   // Daglige hint (vises fra tidspunktet)
   hint: [
-    { fra: "2026-12-26T09:00", tekst: s("PBxMFgwAGkVLXkkc") },
     { fra: "2027-01-02T09:00", tekst: s("LgBMCKTEVgpdQhBGXw4ZBQJHWVhFR1NeR1cYW0wzAg0SDEoSRFtSBhwLSw==") },
     { fra: "2027-01-05T09:00", tekst: s("PgcJRQMAEQBfEl1XUkoXDRcCQRkWXhJEXRhKPAICAg9WFUFTXldEShEZRRMTEwtKV0IS9c9VGAAJChNFXfGVHA==") },
     { fra: "2027-01-07T09:00", tekst: s("JhQIRQoOFAxBV14S1OrmTAESQR0KQF9VQBYeHABFpMRWEUwSXVNYDRBMBw4NEgBfHA==") },
@@ -42,7 +55,8 @@ const INNHOLD = {
 
   // Kort som låses opp underveis
   tidslinje: [
-    { fra: "2027-01-07T18:00", tittel: s("I1UBChUGEwsNRllWWgMS"), tekst: s("PBAHDgITHQlCWVtTFhgcAgICE1YOQRwQAgJQRFlLRzcfRUlAUUAWAh8JCAoEEBdMEgAGDF9FTAoAQR0P7opCV0RKAQUJRze1w19cVUEYSjkJAgBBEBdMXxBZWqnTHgsCQR9FRkRVXlJGVQMCRw0TAkoSVFdRSgEFAQsIEUQNekZdREoDBUUUChcJARJW8ZMYVQgQRxcfEUgSRldSShINEQIPVhXulxBfUwYZAwgLABgBRFxXV1hE") },
+    { fra: "2027-01-07T18:00", tittel: s("I1UBChUGEwsNRllWWgMS"), tekst: s("PBAHDgITHQlCWVtTFhgcAgICE1YOQRwQAgJQRFlLRzcfRUlAUUAWAh8JCAoEEBdMEgAGDF9FQkUrBBECDVRCU1tKHgCmwRMYAA1bEFlADxkISUcOEUVBV1dVFg4QC0UTCBIJRFUR") },
+    { fra: "2027-01-08T05:20", tittel: s("PBAADggMGwBDEkRbWkojr8MVDxMWDdCsutnS+g=="), tekst: s("JLbJRQwAGEVJRxBBU0oUGgIGDxEWWVNGXldKttQTAhMFEQMSeERZGFUaDEcSHQRBHhBU9c8HTAESQQAMWVcQRFMOVQsEEwQYRV3xlRJbDxkACgoNFwtJW15VUwRbTCIIBVYRWEAR") },
     { fra: "2027-01-08T07:55", tittel: s("PBxMFgwAGkVZW1wSYhgaARak2VdFz66Y"), tekst: s("PgcJRQMAEQBfElkSeAUHCAAJElY1TEBZQRaI9f9FCggSEQ1bEF/10gcHABMIEgQBEl1XUkoGBgQJEhNFS11CElgFBwgJHhJYRWteSVdCSgMFAQITE0VK8ZVAFlpNVlZSQRAXTBJ/QVoFWUwKAEEADA1eUVxSDwdMDEc1BApAQfOKFltFVlZSTw==") },
     { fra: "2027-01-08T10:35", tittel: s("PBAADggMGwBDEkRbWkohHgoKErXd"), tekst: s("IhAeRQwOGwhIQBBbWAwaTAoKQRkTSEBeU0IeHAICAg9WTWxbQlBYCFUAAAAGExYNW15cFhkQAgAVBF9L") },
     { fra: "2027-01-10T12:00", tittel: s("Ih8JCBUEHxZIElkSXRwQAAE="), tekst: s("LBkVABNBHg9IXxBV9c8HTFRfW0dQDVRCUxY+BwMIFKLOSQ1fVVYWqdwCRQoEGglCX1xTWA4cAgJJQSAMDVdCEkIDGQ4EDARWFe6XEGT1zAcCABRBRFcXAgAc") },
