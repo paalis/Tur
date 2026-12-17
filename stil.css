@@ -106,24 +106,81 @@ main {
            calc(env(safe-area-inset-bottom, 0px) + 48px) calc(env(safe-area-inset-left, 0px) + 16px);
 }
 
-/* ---------- Nordlyset: tre myke bånd som driver sakte bak alt ---------- */
+/* ---------- Nordlyset ----------
+   Mørk himmel med stjerner, gardiner av lys med vertikale stråler (lys underkant,
+   rosa-fiolett topp) som bølger sakte, og fjell i forgrunnen. */
 .nordlys-himmel {
   position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  background:
+    radial-gradient(90% 50% at 50% 100%, rgba(20, 80, 90, 0.35), transparent 70%),
+    linear-gradient(#01060d, #041522 45%, #08202b 80%);
   opacity: 0; transition: opacity 2.4s var(--ease-out);
 }
 body.nordlys .nordlys-himmel { opacity: 1; }
 main { z-index: 1; }
-.nordlys-himmel i {
-  position: absolute; left: -30%; width: 160%; height: 42vh; border-radius: 50%;
-  filter: blur(48px); opacity: 0.55; will-change: transform;
+
+.stjerner {
+  position: absolute; inset: 0 0 30% 0;
+  background-image:
+    radial-gradient(circle at 12% 18%, #fff 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 37% 7%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 63% 26%, #fff 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 84% 12%, #fff 0 1.1px, transparent 1.6px),
+    radial-gradient(circle at 25% 42%, #fff 0 0.6px, transparent 1.1px),
+    radial-gradient(circle at 72% 48%, #fff 0 0.8px, transparent 1.3px),
+    radial-gradient(circle at 93% 37%, #fff 0 0.6px, transparent 1.1px),
+    radial-gradient(circle at 50% 58%, #fff 0 0.7px, transparent 1.2px);
+  background-size: 240px 260px;
+  opacity: 0.55;
+  animation: blink 5s ease-in-out infinite alternate;
 }
-.nordlys-himmel i:nth-child(1) { top: -12vh; background: radial-gradient(closest-side, #6ef3b0, transparent); animation: drift 22s var(--ease-in-out) infinite alternate; }
-.nordlys-himmel i:nth-child(2) { top: 2vh; height: 30vh; background: radial-gradient(closest-side, #3fd6c4, transparent); opacity: 0.4; animation: drift 28s var(--ease-in-out) -9s infinite alternate-reverse; }
-.nordlys-himmel i:nth-child(3) { top: -6vh; left: 10%; width: 110%; background: radial-gradient(closest-side, #9b7bff, transparent); opacity: 0.35; animation: drift 34s var(--ease-in-out) -4s infinite alternate; }
-@keyframes drift {
-  from { transform: translate3d(-8%, 0, 0) rotate(-6deg) scaleY(0.8); }
-  to   { transform: translate3d(8%, 4vh, 0) rotate(4deg) scaleY(1.15); }
+.stjerner + .stjerner { background-size: 370px 330px; background-position: 90px 40px; opacity: 0.35; animation-delay: -2.5s; }
+@keyframes blink { to { opacity: 0.2; } }
+
+/* Hvert gardin: farge fra lys underkant til rosa topp, stråler via maske */
+.gardin {
+  position: absolute; left: -40%; width: 180%; height: 62vh;
+  background: linear-gradient(to top,
+    transparent 0%,
+    rgba(150, 255, 200, 0.95) 6%,
+    rgba(80, 240, 160, 0.75) 22%,
+    rgba(40, 200, 150, 0.35) 48%,
+    rgba(170, 110, 255, 0.28) 70%,
+    rgba(255, 110, 190, 0.18) 82%,
+    transparent 100%);
+  -webkit-mask-image:
+    repeating-linear-gradient(90deg, #000 0 2px, rgba(0,0,0,.45) 2px 7px, rgba(0,0,0,.85) 7px 9px, rgba(0,0,0,.25) 9px 17px, rgba(0,0,0,.7) 17px 20px, rgba(0,0,0,.35) 20px 31px),
+    linear-gradient(90deg, transparent 0%, #000 18%, #000 40%, rgba(0,0,0,.35) 55%, #000 72%, transparent 96%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    repeating-linear-gradient(90deg, #000 0 2px, rgba(0,0,0,.45) 2px 7px, rgba(0,0,0,.85) 7px 9px, rgba(0,0,0,.25) 9px 17px, rgba(0,0,0,.7) 17px 20px, rgba(0,0,0,.35) 20px 31px),
+    linear-gradient(90deg, transparent 0%, #000 18%, #000 40%, rgba(0,0,0,.35) 55%, #000 72%, transparent 96%);
+  mask-composite: intersect;
+  filter: blur(3px);
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
 }
+.gardin:nth-of-type(1) { top: 4vh; animation: bolge 19s var(--ease-in-out) infinite alternate, puls 7s ease-in-out infinite alternate; }
+.gardin:nth-of-type(2) { top: -6vh; left: -20%; width: 150%; height: 52vh; opacity: 0.6; animation: bolge 25s var(--ease-in-out) -8s infinite alternate-reverse, puls 9s ease-in-out -3s infinite alternate; }
+.gardin:nth-of-type(3) {
+  top: 14vh; height: 40vh; opacity: 0.45; filter: blur(5px);
+  animation: bolge 31s var(--ease-in-out) -15s infinite alternate, puls 11s ease-in-out -6s infinite alternate;
+}
+/* Bølgende bevegelse: gardinet skjeves og strekkes som om det blåser */
+@keyframes bolge {
+  0%   { transform: translate3d(-6%, 0, 0) skewX(-18deg) rotate(-7deg) scaleY(0.85); }
+  50%  { transform: translate3d(3%, -2vh, 0) skewX(10deg) rotate(-2deg) scaleY(1.1); }
+  100% { transform: translate3d(8%, 1vh, 0) skewX(-6deg) rotate(4deg) scaleY(0.95); }
+}
+@keyframes puls { from { opacity: 1; } to { opacity: 0.55; } }
+
+/* Grønt skjær i lufta under nordlyset */
+.nordlys-himmel::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(80% 40% at 40% 35%, rgba(80, 240, 160, 0.14), transparent 70%);
+}
+
+.fjell { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 22vh; min-height: 120px; }
 
 /* ---------- Avgangstavla ---------- */
 .tavle {
@@ -388,7 +445,7 @@ p, li { text-wrap: pretty; }
 /* ---------- Redusert bevegelse ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sno i { animation: none; }
-  .nordlys-himmel i { animation: none; }
+  .gardin, .stjerner { animation: none !important; }
   .flap.vend { animation: none; }
   .andre li.inn { animation: tone 300ms ease both; }
   .felt dd.avsladd::after { animation: tone-ut 400ms ease 300ms both; }
