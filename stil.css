@@ -138,6 +138,27 @@ body.nordlys .tavle { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur
   transition: color var(--tema);
 }
 
+/* ---------- Andre avganger ---------- */
+.andre { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.andre h3 { margin: 0 0 6px; font-size: 0.75rem; font-weight: 400; opacity: 0.6; }
+.andre ul { list-style: none; margin: 0; padding: 0; }
+.andre li {
+  display: grid; grid-template-columns: 3.1rem 1fr auto; gap: 10px; align-items: baseline;
+  padding: 5px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font: 700 1.05rem/1.2 var(--tittel); letter-spacing: 0.03em; text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.andre li:last-child { border-bottom: 0; }
+.a-tid { opacity: 0.75; }
+.a-sted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.a-status { font-size: 0.95rem; opacity: 0.7; text-align: right; }
+.a-status.opprop { color: var(--signal); opacity: 1; }
+.a-status.stengt { color: #ff8a7a; opacity: 0.9; }
+body.nordlys .a-status.stengt { color: #ffa3c4; }
+/* Radene vipper inn ovenfra, én etter én, som når en tavle oppdateres */
+.andre li.inn { animation: rad 420ms var(--ease-out) both; animation-delay: calc(350ms + var(--i, 0) * 70ms); transform-origin: 50% 0; }
+@keyframes rad { from { opacity: 0; transform: perspective(400px) rotateX(-70deg); } }
+
 /* ---------- Hold inne-knappen på tavla ---------- */
 .hold {
   position: relative; overflow: hidden; display: block; width: 100%;
@@ -213,6 +234,7 @@ body.nordlys .felt dt { color: var(--blekk-2); }
   display: grid; place-items: center; text-align: center;
   width: 96px; height: 96px; border-radius: 50%;
   border: 2.5px solid var(--lyng); color: var(--lyng);
+  background: color-mix(in srgb, var(--papir-2) 82%, transparent);
   box-shadow: inset 0 0 0 4px var(--papir-2), inset 0 0 0 5.5px var(--lyng);
   transform: rotate(-12deg); opacity: 0.85;
   pointer-events: none;
@@ -233,8 +255,14 @@ body.nordlys .felt dt { color: var(--blekk-2); }
   border-top: 2px dashed rgba(28, 37, 65, 0.2);
 }
 body.nordlys .perforering::after { border-top-color: var(--linje); }
-.stubb { margin: 0; padding: 12px 18px 16px 26px; list-style: none; font-size: 0.95rem; }
-.billett:has(.stempel) .stubb { padding-right: 124px; min-height: 120px; }
+.stubb {
+  display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
+  padding: 12px 18px 16px 26px; font-size: 0.95rem;
+}
+.stubb ul { margin: 0; padding: 0; list-style: none; }
+.billett:has(.stempel) .stubb { min-height: 120px; }
+.strekkode { width: 92px; height: 44px; fill: currentColor; opacity: 0.85; transition: opacity var(--tema); }
+body.nordlys .strekkode { opacity: 0.5; }
 .stubb li { padding-left: 18px; position: relative; }
 .stubb li::before { content: "✓"; position: absolute; left: 0; color: var(--lyng); font-weight: 700; transition: color var(--tema); }
 
@@ -317,6 +345,7 @@ p, li { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .nordlys-himmel i { animation: none; }
   .flap.vend { animation: none; }
+  .andre li.inn { animation: tone 300ms ease both; }
   .felt dd.avsladd::after { animation: tone-ut 400ms ease 300ms both; }
   .stempel.sett-ned { animation: tone 400ms ease 600ms both; }
   .hold:active, .hold.holdes { transform: none; }

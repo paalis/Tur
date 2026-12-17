@@ -91,6 +91,64 @@
     return "Mellomlanding. Neste avgang om " + nedtellingTil(C.videre);
   }
 
+  // ---------- andre avganger: gjør tavla levende ----------
+  // Fast rutetabell per dag (samme hver gang hun åpner appen), status følger klokka.
+  const STEDER = ["København", "Amsterdam", "London", "Stockholm", "Bergen", "Stavanger", "Gran Canaria",
+    "Alicante", "Helsinki", "Kristiansand", "Ålesund", "Málaga", "Reykjavik", "Paris", "Berlin"];
+  const fmtDato = new Intl.DateTimeFormat("sv-SE", { ...oslo, year: "numeric", month: "2-digit", day: "2-digit" });
+  function rutetabell(dato) {
+    let frø = [...dato].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const tilfeldig = () => ((frø = (frø * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const liste = [];
+    for (let min = 5 * 60 + 40; min < 23 * 60; min += 14 + Math.floor(tilfeldig() * 22)) {
+      liste.push({
+        tid: new Date(`${dato}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00+01:00`),
+        sted: STEDER[Math.floor(tilfeldig() * STEDER.length)],
+        gate: 2 + Math.floor(tilfeldig() * 34),
+      });
+    }
+    return liste;
+  }
+  function andreAvganger(antall = 4) {
+    const n = na();
+    const idag = fmtDato.format(n), imorgen = fmtDato.format(new Date(n.getTime() + 864e5));
+    return [...rutetabell(idag), ...rutetabell(imorgen)].filter((a) => a.tid > n).slice(0, antall).map((a) => {
+      const igjen = (a.tid - n) / 6e4;
+      const status = igjen < 10 ? "Gate stengt" : igjen < 20 ? "Siste opprop" : igjen < 35 ? "Boarding" : `Gate ${a.gate}`;
+      return { ...a, status, klokke: fmtKlokke.format(a.tid).replace(".", ":") };
+    });
+  }
+  const andreNokkel = () => andreAvganger().map((a) => a.klokke + a.status).join("|");
+
+  // Vendebokstaver som snurrer gjennom alfabetet og lander én etter én
+  const ABC = "ABCDEFGHIJKLMNOPRSTUVWYZÆØÅ";
+  function snurr(ruter, mal, { forste = 400, mellom = 120, ferdig } = {}) {
+    if (reduser.matches || !ruter.length) {
+      ruter.forEach((r, i) => { r.textContent = mal[i] === " " ? "\u00a0" : mal[i]; });
+      return ferdig && ferdig();
+    }
+    let landet = 0;
+    ruter.forEach((r, i) => {
+      const stopp = forste + i * mellom, start = performance.now();
+      const steg = () => {
+        r.classList.remove("vend"); void r.offsetWidth; r.classList.add("vend");
+        if (performance.now() - start >= stopp) {
+          r.textContent = mal[i] === " " ? "\u00a0" : mal[i];
+          if (++landet === ruter.length && ferdig) ferdig();
+          return;
+        }
+        r.textContent = mal[i] === " " || mal[i] === ":" ? mal[i].replace(" ", "\u00a0") : ABC[Math.floor(Math.random() * ABC.length)];
+        setTimeout(steg, 70);
+      };
+      setTimeout(steg, i * 30);
+    });
+  }
+
+  function andreRader() {
+    return andreAvganger().map((a) => `
+      <li><span class="a-tid">${a.klokke}</span><span class="a-sted">${esc(a.sted)}</span><span class="a-status${a.status === "Gate stengt" ? " stengt" : a.status === "Siste opprop" ? " opprop" : ""}">${esc(a.status)}</span></li>`).join("");
+  }
+
   function tavle() {
     // Avgangstiden vises først når hun får beskjed om å stå opp tidlig
     const tidVises = apen(C.tidslinje[0].fra);
@@ -100,7 +158,7 @@
     return `
       <section class="tavle" aria-label="Avgangstavle">
         <div class="tavle-topp">
-          <h2>Avganger</h2>
+          <h2>Din avgang</h2>
           <span class="klokke" id="klokke">${fmtKlokke.format(na()).replace(".", ":")}</span>
         </div>
         <div class="tavle-rad">
@@ -113,6 +171,10 @@
             <span class="hold-tekst">Hold inne for å se hvor vi skal</span>
             <span class="hold-fyll" aria-hidden="true"><span class="hold-tekst">Hold inne for å se hvor vi skal</span></span>
           </button>` : ""}
+        <div class="andre">
+          <h3>Andre avganger</h3>
+          <ul id="andre">${andreRader()}</ul>
+        </div>
       </section>`;
   }
 
@@ -134,11 +196,26 @@
         ${stempel}
         <dl class="felter">${felt}</dl>
         <div class="perforering" aria-hidden="true"></div>
-        <ul class="stubb">${C.holdAv.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+        <div class="stubb">
+          <ul>${C.holdAv.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
+          ${strekkode()}
+        </div>
       </section>`;
   }
 
   // Ting som venter på avsløringen har et tidspunkt som allerede er passert
+  // Strekkode som på et boardingkort (fast mønster, ikke en ekte kode)
+  function strekkode() {
+    let x = 0, frø = 20260108, streker = "";
+    while (x < 92) {
+      frø = (frø * 1103515245 + 12345) >>> 0;
+      const b = 1 + (frø >>> 16) % 3, mellomrom = 1 + (frø >>> 20) % 3;
+      streker += `<rect x="${x}" width="${b}" height="44"/>`;
+      x += b + mellomrom;
+    }
+    return `<svg class="strekkode" viewBox="0 0 92 44" aria-hidden="true">${streker}</svg>`;
+  }
+
   const nesteLinje = (tekstFor, fra) => apen(fra)
     ? `<p class="neste">${tekstFor} når du har holdt inne knappen på tavla.</p>`
     : `<p class="neste">${tekstFor} ${esc(fmtLang.format(tid(fra)))}.</p>`;
@@ -210,8 +287,20 @@
     `;
     pakkStatus();
     if (venter()) kobleHoldKnapp();
+    if (!tegn.vist) { tegn.vist = true; snurrInn(); }
+    sistAndre = andreNokkel();
     nettoppAvslort = false;
   }
+
+  // Når appen åpnes, snurrer tavla inn: hennes rad først, så de andre avgangene
+  function snurrInn() {
+    const egne = [...app.querySelectorAll(".tavle-rad .flap")];
+    snurr(egne, egne.map((r) => r.textContent.replace("\u00a0", " ")), { forste: 250, mellom: 60 });
+    app.querySelectorAll("#andre li").forEach((li, i) => {
+      li.style.setProperty("--i", i); li.classList.add("inn");
+    });
+  }
+  let sistAndre = "";
 
   function pakkStatus() {
     const ant = alleTing.filter((id) => minne.pakket[id]).length;
@@ -263,37 +352,15 @@
     knapp.classList.add("ferdig");
     const mal = Array.from(tekst(C.destinasjon.navn).toUpperCase().padEnd(FLAPPER, " ")).slice(0, FLAPPER);
     const ruter = [...document.querySelectorAll("#dest .flap")];
-    const ABC = "ABCDEFGHIJKLMNOPRSTUVWYZÆØÅ";
-
-    const ferdig = () => {
-      minne.avslort = true; husk("avslort");
-      avsloringFerdig = true;
-      nettoppAvslort = true;
-      sistTilstand = "";
-      setTimeout(tikk, reduser.matches ? 0 : 700); // la tavla stå et øyeblikk før nordlyset kommer
-    };
-
-    if (reduser.matches) {
-      ruter.forEach((r, i) => { r.textContent = mal[i] === " " ? "\u00a0" : mal[i]; });
-      return ferdig();
-    }
-
-    let landet = 0;
-    ruter.forEach((r, i) => {
-      const stopp = 500 + i * 140;
-      const start = performance.now();
-      const snurr = () => {
-        const gatt = performance.now() - start;
-        r.classList.remove("vend"); void r.offsetWidth; r.classList.add("vend");
-        if (gatt >= stopp) {
-          r.textContent = mal[i] === " " ? "\u00a0" : mal[i];
-          if (++landet === ruter.length) ferdig();
-          return;
-        }
-        r.textContent = ABC[Math.floor(Math.random() * ABC.length)];
-        setTimeout(snurr, 70);
-      };
-      setTimeout(snurr, i * 40);
+    snurr(ruter, mal, {
+      forste: 500, mellom: 140,
+      ferdig: () => {
+        minne.avslort = true; husk("avslort");
+        avsloringFerdig = true;
+        nettoppAvslort = true;
+        sistTilstand = "";
+        setTimeout(tikk, reduser.matches ? 0 : 700); // la tavla stå et øyeblikk før nordlyset kommer
+      },
     });
   }
 
@@ -303,6 +370,12 @@
     if (t !== sistTilstand) { sistTilstand = t; tegn(); return; }
     const m = document.getElementById("merknad"); if (m) m.textContent = merknad();
     const k = document.getElementById("klokke"); if (k) k.textContent = fmtKlokke.format(na()).replace(".", ":");
+    const nokkel = andreNokkel();
+    if (nokkel !== sistAndre) {
+      sistAndre = nokkel;
+      const ul = document.getElementById("andre");
+      if (ul) { ul.innerHTML = andreRader(); ul.querySelectorAll("li").forEach((li, i) => { li.style.setProperty("--i", i); li.classList.add("inn"); }); }
+    }
   }
 
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tikk(); });
