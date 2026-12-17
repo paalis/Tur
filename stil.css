@@ -1,16 +1,19 @@
-/* Flyplass midt på vinteren før avsløringen, polarnatt og nordlys etter.
+/* Blåtime på flyplassen en vintermorgen før avsløringen, polarnatt og nordlys etter.
    Alle farger går gjennom variablene, så temaet byttes med én klasse på <body>. */
 :root {
-  --papir: #eef1f4;      /* kald snøhvit */
-  --papir-2: #e1e6ec;    /* billettstubb */
-  --blekk: #1c2541;      /* blekkblå, som trykket på en billett */
-  --blekk-2: #56617a;
-  --linje: rgba(28, 37, 65, 0.16);
-  --tavle: #202329;      /* tavlegrafitt */
-  --flap: #2c3038;
+  color-scheme: dark;
+  --papir: #111b3d;      /* blåtime */
+  --papir-2: #1a2650;
+  --blekk: #f2f4fa;      /* snø */
+  --blekk-2: #a9b4d4;
+  --linje: rgba(242, 244, 250, 0.14);
+  --tavle: #15181e;      /* tavlegrafitt */
+  --flap: #262a31;
   --flap-tekst: #f3f1ea;
   --signal: #ffc72c;     /* skiltgul */
-  --lyng: #a4243b;       /* tyttebær */
+  --lyng: #e5485f;       /* tyttebær */
+  --billett: #ffffff;
+  --billett-blekk: #1c2541;
 
   --tittel: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --tekst: "Overpass", system-ui, sans-serif;
@@ -31,6 +34,8 @@ body.nordlys {
   --flap-tekst: #e6f2f1;
   --signal: #6ef3b0;     /* nordlysgrønn */
   --lyng: #9b7bff;       /* fiolett */
+  --billett: #0d2d3a;
+  --billett-blekk: #e6f2f1;
 }
 
 * { box-sizing: border-box; }
@@ -49,13 +54,49 @@ body {
   transition: background-color var(--tema), color var(--tema);
 }
 
+/* ---------- Blåtimehimmel med varmt lys i horisonten ---------- */
+.himmel {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 45% at 50% 108%, rgba(255, 168, 76, 0.32), transparent 62%),
+    radial-gradient(70% 30% at 85% 0%, rgba(122, 146, 255, 0.22), transparent 70%),
+    linear-gradient(#0a1230, #16245a 55%, #24346c);
+  transition: opacity 1.6s var(--ease-out);
+}
+body.nordlys .himmel { opacity: 0; }
+
+/* Snø som faller sakte. To lag i ulik fart gir dybde; flyttes bare med transform. */
+.sno { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sno i {
+  position: absolute; left: 0; right: 0; top: -300px; height: calc(100% + 300px);
+  will-change: transform;
+}
+.sno i:nth-child(1) {
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.75) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 70% 10%, rgba(255,255,255,.6) 0 1.1px, transparent 1.6px),
+    radial-gradient(circle at 45% 75%, rgba(255,255,255,.7) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 90% 55%, rgba(255,255,255,.55) 0 1px, transparent 1.5px);
+  background-size: 180px 300px;
+  animation: snofall 26s linear infinite;
+}
+.sno i:nth-child(2) {
+  background-image:
+    radial-gradient(circle at 30% 60%, rgba(255,255,255,.9) 0 2px, transparent 2.6px),
+    radial-gradient(circle at 80% 20%, rgba(255,255,255,.8) 0 1.8px, transparent 2.4px);
+  background-size: 260px 300px;
+  opacity: 0.7;
+  animation: snofall 16s linear infinite;
+}
+@keyframes snofall { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-30px, 300px, 0); } }
+body.nordlys .sno { opacity: 0.45; transition: opacity 2s var(--ease-out); }
+
 /* Svak papirkorn over alt, så flatene ikke blir sterile */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.07; mix-blend-mode: multiply;
+  opacity: 0.05; mix-blend-mode: screen;
 }
-body.nordlys::after { mix-blend-mode: screen; opacity: 0.05; }
 
 main {
   position: relative;
@@ -90,7 +131,7 @@ main { z-index: 1; }
   color: var(--flap-tekst);
   border-radius: 10px;
   padding: 14px 14px 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 1px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px -18px rgba(2, 6, 20, 0.7);
   transition: background-color var(--tema);
 }
 body.nordlys .tavle { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px var(--linje); }
@@ -197,19 +238,18 @@ h1 {
 .billett {
   --hakk: 11px;
   position: relative;
-  background: #fff;
-  color: #1c2541;
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(28, 37, 65, 0.08), 0 8px 24px -12px rgba(28, 37, 65, 0.25);
-  transition: background-color var(--tema), color var(--tema), box-shadow var(--tema);
+  color: var(--billett-blekk);
+  /* Skyggen følger formen, også rundt hakkene i perforeringen */
+  filter: drop-shadow(0 14px 22px rgba(4, 8, 24, 0.45)) drop-shadow(0 2px 3px rgba(4, 8, 24, 0.3));
+  transition: color var(--tema);
 }
-body.nordlys .billett { background: var(--papir-2); color: var(--blekk); box-shadow: inset 0 0 0 1px var(--linje); }
-.billett::before {
-  /* Tyttebærrød stripe langs kanten, som på en gammel flybillett */
-  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
-  background: var(--lyng); border-radius: 10px 0 0 10px; transition: background-color var(--tema);
+body.nordlys .billett { filter: none; }
+.felter {
+  margin: 0; padding: 18px 18px 16px 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px;
+  background: var(--billett); border-radius: 10px 10px 0 0;
+  box-shadow: inset 6px 0 0 var(--lyng); /* tyttebærrød stripe langs kanten */
+  transition: background-color var(--tema), box-shadow var(--tema);
 }
-.felter { margin: 0; padding: 18px 18px 16px 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
 .felt dt { font-size: 0.8rem; color: #56617a; transition: color var(--tema); }
 body.nordlys .felt dt { color: var(--blekk-2); }
 .felt dd { margin: 2px 0 0; font: 700 1.3rem/1.1 var(--tittel); letter-spacing: 0.01em; }
@@ -234,8 +274,8 @@ body.nordlys .felt dt { color: var(--blekk-2); }
   display: grid; place-items: center; text-align: center;
   width: 96px; height: 96px; border-radius: 50%;
   border: 2.5px solid var(--lyng); color: var(--lyng);
-  background: color-mix(in srgb, var(--papir-2) 82%, transparent);
-  box-shadow: inset 0 0 0 4px var(--papir-2), inset 0 0 0 5.5px var(--lyng);
+  background: color-mix(in srgb, var(--billett) 82%, transparent);
+  box-shadow: inset 0 0 0 4px var(--billett), inset 0 0 0 5.5px var(--lyng);
   transform: rotate(-12deg); opacity: 0.85;
   pointer-events: none;
 }
@@ -244,20 +284,24 @@ body.nordlys .felt dt { color: var(--blekk-2); }
 .stempel.sett-ned { animation: stempel 280ms var(--ease-out) 1100ms both; }
 @keyframes stempel { from { opacity: 0; transform: rotate(-12deg) scale(1.25); } }
 
+/* Ekte hakk: billetten er gjennomsiktig der, så himmelen synes */
 .perforering {
-  position: relative; height: var(--hakk); margin: 0 0 0 0;
-  background: radial-gradient(circle at 0 50%, var(--papir) calc(var(--hakk) - 1px), transparent var(--hakk)) left / var(--hakk) 100% no-repeat,
-              radial-gradient(circle at 100% 50%, var(--papir) calc(var(--hakk) - 1px), transparent var(--hakk)) right / var(--hakk) 100% no-repeat;
-  transition: background var(--tema);
+  position: relative; height: calc(var(--hakk) * 2);
+  background:
+    radial-gradient(circle at 0 50%, transparent calc(var(--hakk) - 0.5px), var(--billett) var(--hakk)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent calc(var(--hakk) - 0.5px), var(--billett) var(--hakk)) right / 51% 100% no-repeat;
 }
 .perforering::after {
   content: ""; position: absolute; left: calc(var(--hakk) + 6px); right: calc(var(--hakk) + 6px); top: 50%;
   border-top: 2px dashed rgba(28, 37, 65, 0.2);
 }
-body.nordlys .perforering::after { border-top-color: var(--linje); }
+body.nordlys .perforering::after { border-top-color: rgba(230, 242, 241, 0.14); }
 .stubb {
   display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center;
-  padding: 12px 18px 16px 26px; font-size: 0.95rem;
+  padding: 10px 18px 16px 26px; font-size: 0.95rem;
+  background: var(--billett); border-radius: 0 0 10px 10px;
+  box-shadow: inset 6px 0 0 var(--lyng);
+  transition: background-color var(--tema), box-shadow var(--tema);
 }
 .stubb ul { margin: 0; padding: 0; list-style: none; }
 .billett:has(.stempel) .stubb { min-height: 120px; }
@@ -343,6 +387,7 @@ p, li { text-wrap: pretty; }
 
 /* ---------- Redusert bevegelse ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .sno i { animation: none; }
   .nordlys-himmel i { animation: none; }
   .flap.vend { animation: none; }
   .andre li.inn { animation: tone 300ms ease both; }

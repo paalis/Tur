@@ -320,7 +320,7 @@
   });
 
   function oppdaterTemafarge() {
-    document.querySelector('meta[name="theme-color"]').setAttribute("content", erAvslort() ? "#08202b" : "#eef1f4");
+    document.querySelector('meta[name="theme-color"]').setAttribute("content", erAvslort() ? "#08202b" : "#0a1230");
   }
 
   // ---------- avsløringen ved gaten ----------
