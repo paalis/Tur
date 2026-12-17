@@ -29,7 +29,6 @@ const INNHOLD = {
 
   // Står nederst på billetten
   holdAv: [
-    "Ta fri fra jobb fredag 8. januar.",
     "Vi er hjemme igjen søndag kveld.",
   ],
 
