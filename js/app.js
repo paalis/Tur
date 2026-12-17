@@ -4,7 +4,6 @@
   const NOKKEL = new TextEncoder().encode("julegave-2026");
   const LAGER = { pakket: "julegave-pakkeliste", sett: "julegave-sett", avslort: "julegave-avslort" };
   const reduser = matchMedia("(prefers-reduced-motion: reduce)");
-  const FLAPPER = 8; // ruter i destinasjonsfeltet på tavla
 
   // ---------- hjelpere ----------
   const avslor = (kode) => {
@@ -50,6 +49,10 @@
   const synlig = (iso) => apen(iso) && (tid(iso) < destTid() || erAvslort());
   let avsloringFerdig = false;
 
+  // Ruter i destinasjonsfeltet: minst 8, flere hvis stedsnavnet er lengre
+  const FLAPPER = Math.max(8, Array.from(tekst(C.destinasjon.navn)).length);
+  let nettoppAvslort = false; // spiller av stempel og avsladding én gang
+
   const alleTing = C.pakkeliste.flatMap((k) => k.ting.map((t) => k.kategori + "/" + t));
   const app = document.getElementById("app");
   let sistTilstand = "";
@@ -93,8 +96,8 @@
           <span class="klokke" id="klokke">${fmtKlokke.format(na()).replace(".", ":")}</span>
         </div>
         <div class="tavle-rad">
-          <div><span class="tavle-etikett">Tid</span><div class="flapper">${flapper(avgang, 5)}</div></div>
-          <div><span class="tavle-etikett">Til</span><div class="flapper" id="dest" aria-label="${esc(dest)}">${flapper(dest, FLAPPER)}</div></div>
+          <div><span class="tavle-etikett">Tid</span><div class="flapper" style="--n:5">${flapper(avgang, 5)}</div></div>
+          <div><span class="tavle-etikett">Til</span><div class="flapper" id="dest" style="--n:${FLAPPER}" aria-label="${esc(dest)}">${flapper(dest, FLAPPER)}</div></div>
         </div>
         <p class="tavle-merknad" id="merknad" aria-live="off">${esc(merknad())}</p>
         ${venter() ? `
@@ -110,10 +113,17 @@
     const felt = C.billett.map(([etikett, verdi]) => {
       const v = verdi ?? (erAvslort() ? tekst(C.destinasjon.navn) : "Hemmelig");
       const hemmelig = verdi === null && !erAvslort();
-      return `<div class="felt"><dt>${esc(etikett)}</dt><dd class="${hemmelig ? "hemmelig" : ""}">${esc(v)}</dd></div>`;
+      const avsladd = verdi === null && nettoppAvslort;
+      const klasse = hemmelig ? "hemmelig" : avsladd ? "avsladd" : "";
+      return `<div class="felt"><dt>${esc(etikett)}</dt><dd class="${klasse}">${esc(v)}</dd></div>`;
     }).join("");
+    const stempel = erAvslort()
+      ? `<div class="stempel${nettoppAvslort ? " sett-ned" : ""}" style="--len:${Array.from(tekst(C.destinasjon.navn)).length}" aria-hidden="true">
+           <span>${esc(tekst(C.destinasjon.navn))}</span><small>${esc(fmtDag.format(tid(C.avreise)))}</small>
+         </div>` : "";
     return `
       <section class="billett" aria-label="Reisebevis">
+        ${stempel}
         <dl class="felter">${felt}</dl>
         <div class="perforering" aria-hidden="true"></div>
         <ul class="stubb">${C.holdAv.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
@@ -192,13 +202,15 @@
     `;
     pakkStatus();
     if (venter()) kobleHoldKnapp();
+    nettoppAvslort = false;
   }
 
   function pakkStatus() {
     const ant = alleTing.filter((id) => minne.pakket[id]).length;
     const tall = document.getElementById("pakk-tall");
     const linje = document.getElementById("pakk-linje");
-    if (tall) tall.textContent = ant === alleTing.length ? "Alt er pakket" : `${ant} av ${alleTing.length} pakket`;
+    const alt = ant === alleTing.length;
+    if (tall) { tall.textContent = alt ? "Alt er pakket" : `${ant} av ${alleTing.length} pakket`; tall.classList.toggle("alt", alt); }
     if (linje) linje.style.transform = `scaleX(${ant / alleTing.length})`;
   }
 
@@ -248,6 +260,7 @@
     const ferdig = () => {
       minne.avslort = true; husk("avslort");
       avsloringFerdig = true;
+      nettoppAvslort = true;
       sistTilstand = "";
       setTimeout(tikk, reduser.matches ? 0 : 700); // la tavla stå et øyeblikk før nordlyset kommer
     };

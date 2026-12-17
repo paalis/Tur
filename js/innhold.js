@@ -16,7 +16,7 @@ const INNHOLD = {
 
   // Billetten øverst. «Til» fylles inn automatisk når destinasjonen avsløres.
   billett: [
-    ["Passasjer", "Deg"],
+    ["Passasjer", "Ingrid"],
     ["Reiser med", "Meg"],
     ["Fra", "Trondheim"],
     ["Til", null],

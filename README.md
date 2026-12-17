@@ -10,4 +10,4 @@ En liten nettapp med nedtelling, hint og pakkeliste. Innholdet låses opp etter 
 - Avsløringen skjer på avgangstavla: en «hold inne»-knapp vises når tidspunktet er nådd, og appen bytter til nordlystema etterpå.
   Test den med forhåndsvisningslenken – der lagres ingenting, så du kan prøve om igjen.
 
-Skills i `.claude/skills/` (fra emilkowalski/skills): `mobile-native` og `animate`.
+Skills i `.claude/skills/`: `mobile-native`, `animate`, `find-animation-opportunities`, `break-ui` (emilkowalski/skills) og `redesign-existing-projects`.
