@@ -69,25 +69,33 @@
     return tegn.map((t) => `<span class="flap">${t === " " ? "&nbsp;" : esc(t)}</span>`).join("");
   };
 
-  function merknad() {
-    const n = na();
-    if (n >= tid(C.hjemkomst)) return "Hjemme igjen";
-    if (n >= tid(C.avreise)) return "Avgått";
-    if (venter()) return "Gå til gate";
-    if (erAvslort()) return "Boarding";
-    let ms = tid(C.avreise) - n;
+  const nedtellingTil = (iso) => {
+    let ms = tid(iso) - na();
     const d = Math.floor(ms / 864e5); ms -= d * 864e5;
     const t = Math.floor(ms / 36e5); ms -= t * 36e5;
     const m = Math.floor(ms / 6e4); ms -= m * 6e4;
     const s = Math.floor(ms / 1e3);
-    const deler = d > 0 ? [`${d} d`, `${t} t`, `${m} min`] : [`${t} t`, `${m} min`, `${s} s`];
-    return "Avgang om " + deler.join(" ");
+    return (d > 0 ? [`${d} d`, `${t} t`, `${m} min`] : t > 0 ? [`${t} t`, `${m} min`, `${s} s`] : [`${m} min`, `${s} s`]).join(" ");
+  };
+
+  // Tavla følger reisen: Værnes først, så mellomlandingen i Oslo
+  const forsteEtappe = () => na() < tid(C.avreise);
+
+  function merknad() {
+    const n = na();
+    if (n >= tid(C.hjemkomst)) return "Hjemme igjen";
+    if (n >= tid(C.videre)) return "Avgått";
+    if (venter()) return "Gå til gate";
+    if (erAvslort()) return "Boarding";
+    if (forsteEtappe()) return "Avgang om " + nedtellingTil(C.avreise);
+    return "Mellomlanding. Neste avgang om " + nedtellingTil(C.videre);
   }
 
   function tavle() {
     // Avgangstiden vises først når hun får beskjed om å stå opp tidlig
     const tidVises = apen(C.tidslinje[0].fra);
-    const avgang = tidVises ? fmtKlokke.format(tid(C.avreise)).replace(".", ":") : "--:--";
+    const avgangTid = forsteEtappe() ? C.avreise : C.videre;
+    const avgang = tidVises ? fmtKlokke.format(tid(avgangTid)).replace(".", ":") : "--:--";
     const dest = erAvslort() ? tekst(C.destinasjon.navn) : "Hemmelig";
     return `
       <section class="tavle" aria-label="Avgangstavle">
@@ -155,7 +163,7 @@
     const tittel = avslort ? `Vi skal til ${esc(tekst(C.destinasjon.navn))}.` : "God jul! Du skal ut og reise.";
     const ingress = avslort
       ? "Tre dager, bare oss to. Her finner du alt du trenger underveis."
-      : "Hvor vi skal, får du vite ved gaten. Til da kommer det beskjeder her, og pakkelista ligger nederst.";
+      : "Hvor vi skal, får du vite ved gaten på mellomlandingen. Til da kommer det beskjeder her, og pakkelista ligger nederst.";
 
     app.innerHTML = `
       ${tavle()}

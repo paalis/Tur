@@ -9,9 +9,10 @@ const INNHOLD = {
   fra: "meg",
 
   // Når destinasjonen avsløres og hva den er
-  destinasjon: { fra: "2027-01-08T05:55", navn: s("PgcDCBSizg==") },
+  destinasjon: { fra: "2027-01-08T07:55", navn: s("PgcDCBSizg==") },
 
   avreise: "2027-01-08T06:25",
+  videre: "2027-01-08T08:35",   // Oslo–Tromsø. Avsløringen kommer 40 min før.
   hjemkomst: "2027-01-10T22:00",
 
   // Billetten øverst. «Til» fylles inn automatisk når destinasjonen avsløres.
@@ -42,8 +43,8 @@ const INNHOLD = {
 
   // Kort som låses opp underveis
   tidslinje: [
-    { fra: "2027-01-07T18:00", tittel: s("I1UBChUGEwsNRllWWgMS"), tekst: s("PBAHDgITHQlCWVtTFhgcAgICE1YOQRwQAgJQRFlLRzcfRUlAUUAWAh8JCAoEEBdMEgAGDF9FTAoAQR0P7opCV0RKAQUJRze1w19cVUEYSjkJAgBBEBdMXxBZWqnTHgsCQR9FRkRVXlJGVQMCRw0TAkoSVFdRSgEFAQsIEUQNekZdREoDBUUUChcJARJW8ZMYVQgQRxcfEUgSXvGTGFUaDEcSAqaIQBBEUw5VCwQTBBhL") },
-    { fra: "2027-01-08T05:55", tittel: s("PBxMFgwAGkVZW1wSYhgaARak2VdFz66Y"), tekst: s("PgcJRQMAEQBfElkSeAUHCAAJElY1TEBZQRaI9f9FCggSEQ1bEF/10gcHABMIEgQBEl1XUkoGBgQJEhNFS11CElgFBwgJHhJYRWteSVdCShKvwBVBRlMXAAUSUBgUTDOkxwQLSEEcElsPEUymzg9WCEheXF1bBhQCAQ4PEUkNXVcSQANVAAQJBRMXDVsQZkQFGB+m30FHVRcBBRw=") },
+    { fra: "2027-01-07T18:00", tittel: s("I1UBChUGEwsNRllWWgMS"), tekst: s("PBAHDgITHQlCWVtTFhgcAgICE1YOQRwQAgJQRFlLRzcfRUlAUUAWAh8JCAoEEBdMEgAGDF9FTAoAQR0P7opCV0RKAQUJRze1w19cVUEYSjkJAgBBEBdMXxBZWqnTHgsCQR9FRkRVXlJGVQMCRw0TAkoSVFdRSgEFAQsIEUQNekZdREoDBUUUChcJARJW8ZMYVQgQRxcfEUgSRldSShINEQIPVhXulxBfUwYZAwgLABgBRFxXV1hE") },
+    { fra: "2027-01-08T07:55", tittel: s("PBxMFgwAGkVZW1wSYhgaARak2VdFz66Y"), tekst: s("PgcJRQMAEQBfElkSeAUHCAAJElY1TEBZQRaI9f9FCggSEQ1bEF/10gcHABMIEgQBEl1XUkoGBgQJEhNFS11CElgFBwgJHhJYRWteSVdCSgMFAQITE0VK8ZVAFlpNVlZSQRAXTBJ/QVoFWUwKAEEADA1eUVxSDwdMDEc1BApAQfOKFltFVlZSTw==") },
     { fra: "2027-01-08T10:35", tittel: s("PBAADggMGwBDEkRbWkohHgoKErXd"), tekst: s("IhAeRQwOGwhIQBBbWAwaTAoKQRkTSEBeU0IeHAICAg9WTWxbQlBYCFUAAAAGExYNW15cFhkQAgAVBF9L") },
     { fra: "2027-01-10T12:00", tittel: s("Ih8JCBUEHxZIElkSXRwQAAE="), tekst: s("LBkVABNBHg9IXxBV9c8HTFRfW0dQDVRCUxY+BwMIFKLOSQ1fVVYWqdwCRQoEGglCX1xTWA4cAgJJQSAMDVdCEkIDGQ4EDARWFe6XEGT1zAcCABRBRFcXAgAc") },
   ],
