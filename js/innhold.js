@@ -63,27 +63,21 @@ const INNHOLD = {
   ],
 
   pakkeliste: [
-    { kategori: "Viktigst", ting: [
+    { kategori: "Det må med", ting: [
       "Legitimasjon og bankkort",
       "Mobil og lader",
-      "Powerbank (kulde tapper batteriet)",
+      "Varme klær – mye ull",
+      "Gode vintersko",
+      "Noe fint å ha på seg til middag",
+      "Toalettsaker og sminke",
     ]},
-    { kategori: "Klær", ting: [
-      "Ullundertøy, 2 sett",
-      "Ullsokker, 3 par",
-      "Ullgenser eller fleece",
-      "Vinterjakke",
-      "Varm, vindtett bukse",
-      "Lue, hals og votter",
-      "Vintersko med godt grep",
-      "Brodder",
-      "Hverdagsklær, undertøy og pysj",
-      "Et fint antrekk til middag ute",
-      "Badetøy",
-    ]},
-    { kategori: "Toalettsaker", ting: [
-      "Tannbørste og toalettsaker",
-      "Sminke og hudpleie, med fet krem og leppepomade mot kulda",
+    { kategori: "Det morsomme", ting: [
+      "Badetøy – bare stol på meg",
+      "Godt humør (obligatorisk)",
+      "Snacks til turen",
+      "Et kortspill vi kan krangle om",
+      "Plass i kofferten til suvenirer",
+      "Lyst på eventyr",
     ]},
   ],
 
