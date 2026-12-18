@@ -2,7 +2,7 @@
   "use strict";
   const C = INNHOLD;
   const NOKKEL = new TextEncoder().encode("julegave-2026");
-  const LAGER = { pakket: "julegave-pakkeliste", sett: "julegave-sett", avslort: "julegave-avslort" };
+  const LAGER = { pakket: "julegave-pakkeliste", sett: "julegave-sett", avslort: "julegave-avslort", quiz: "julegave-quiz" };
   const reduser = matchMedia("(prefers-reduced-motion: reduce)");
 
   // ---------- hjelpere ----------
@@ -39,14 +39,20 @@
   const apen = (iso) => na() >= tid(iso);
 
   // I forhåndsvisning lagres ingenting, så avsløringen kan testes om igjen
-  const minne = { pakket: les(LAGER.pakket, {}), sett: les(LAGER.sett, []), avslort: les(LAGER.avslort, false) };
+  const minne = { pakket: les(LAGER.pakket, {}), sett: les(LAGER.sett, []), avslort: les(LAGER.avslort, false), quiz: les(LAGER.quiz, {}) };
   const husk = (k) => { if (!forhand) lagre(LAGER[k], minne[k]); };
 
   // Alt som låses opp ved eller etter avsløringstidspunktet holdes skjult til hun har holdt inne knappen
   const destTid = () => tid(C.destinasjon.fra);
   const erAvslort = () => apen(C.destinasjon.fra) && (minne.avslort || avsloringFerdig);
   const venter = () => apen(C.destinasjon.fra) && !erAvslort();
-  const synlig = (iso) => apen(iso) && (tid(iso) < destTid() || erAvslort());
+  // Quiz før hver avsløring: på Værnes før tavla, og ved gaten før knappen
+  const QUIZ = { flyplass: JSON.parse(tekst(C.quiz.flyplass)), gate: JSON.parse(tekst(C.quiz.gate)) };
+  const quizFerdig = (navn) => (minne.quiz[navn] || 0) >= QUIZ[navn].length;
+  const flyplassQuiz = () => apen(C.flyplass) && !quizFerdig("flyplass");
+  const synlig = (iso) => apen(iso)
+    && (tid(iso) < tid(C.flyplass) || quizFerdig("flyplass"))
+    && (tid(iso) < destTid() || erAvslort());
   let avsloringFerdig = false;
 
   // Ruter i destinasjonsfeltet: minst 8, flere hvis stedsnavnet er lengre
@@ -59,7 +65,8 @@
 
   function tilstand() {
     const alle = [C.flyplass, C.drar, C.destinasjon.fra, C.avreise, C.hjemkomst, ...C.hint.map((h) => h.fra), ...C.tidslinje.map((t) => t.fra)];
-    return alle.map((f) => (synlig(f) ? 1 : 0)).join("") + (venter() ? "v" : "") + (erAvslort() ? "a" : "");
+    return alle.map((f) => (synlig(f) ? 1 : 0)).join("") + (venter() ? "v" : "") + (erAvslort() ? "a" : "")
+      + (flyplassQuiz() ? "q" : "") + (quizFerdig("gate") ? "g" : "");
   }
 
   // ---------- tavla ----------
@@ -85,7 +92,7 @@
     const n = na();
     if (n >= tid(C.hjemkomst)) return "Hjemme igjen";
     if (n >= tid(C.videre)) return "Avgått";
-    if (venter()) return "Gå til gate";
+    if (venter()) return quizFerdig("gate") ? "Gå til gate" : "Gå til gate. Svar på quizen under tavla";
     if (erAvslort()) return "Boarding";
     if (forsteEtappe()) return "Avgang om " + nedtellingTil(C.avreise);
     return "Mellomlanding. Neste avgang om " + nedtellingTil(C.videre);
@@ -166,7 +173,7 @@
           <div><span class="tavle-etikett">Til</span><div class="flapper" id="dest" style="--n:${FLAPPER}" aria-label="${esc(dest)}">${flapper(dest, FLAPPER)}</div></div>
         </div>
         <p class="tavle-merknad" id="merknad" aria-live="off">${esc(merknad())}</p>
-        ${venter() ? `
+        ${venter() && quizFerdig("gate") ? `
           <button class="hold" type="button">
             <span class="hold-tekst">Hold inne for å se hvor vi skal</span>
             <span class="hold-fyll" aria-hidden="true"><span class="hold-tekst">Hold inne for å se hvor vi skal</span></span>
@@ -179,7 +186,55 @@
   }
 
   // ---------- hjemme: nedtelling og gavelapp, ingenting om fly ----------
-  const paFlyplass = () => apen(C.flyplass);
+  const paFlyplass = () => apen(C.flyplass) && quizFerdig("flyplass");
+
+  // ---------- quiz ----------
+  function quizSporsmal(navn) {
+    const i = Math.min(minne.quiz[navn] || 0, QUIZ[navn].length - 1);
+    const q = QUIZ[navn][i];
+    return `
+      <div class="quiz-steg" id="quiz-steg">
+        <div class="quiz-topp">
+          <span class="quiz-nr">Spørsmål ${i + 1} av ${QUIZ[navn].length}</span>
+          <span class="quiz-prikker" aria-hidden="true">${QUIZ[navn].map((_, j) => `<i class="${j < i ? "ok" : j === i ? "na" : ""}"></i>`).join("")}</span>
+        </div>
+        <h2 class="quiz-sp">${esc(q.sporsmal)}</h2>
+        <div class="quiz-svar">${q.svar.map((s, j) => `<button type="button" data-quiz="${navn}" data-svar="${j}">${esc(s)}</button>`).join("")}</div>
+        <p class="quiz-tilbake" aria-live="polite"></p>
+      </div>`;
+  }
+  const quizKort = (navn, tittel) => `
+      <section class="quiz" aria-label="Quiz">
+        <p class="quiz-etikett">${tittel}</p>
+        ${quizSporsmal(navn)}
+      </section>`;
+
+  const FEIL = ["Nesten! Prøv en gang til.", "Neida. Prøv igjen!", "Godt forsøk, men nei."];
+  app.addEventListener("click", (e) => {
+    const knapp = e.target.closest("[data-svar]");
+    if (!knapp || knapp.disabled) return;
+    const navn = knapp.dataset.quiz;
+    const i = minne.quiz[navn] || 0, q = QUIZ[navn][i];
+    const j = Number(knapp.dataset.svar);
+    const steg = knapp.closest(".quiz-steg"), tilbake = steg.querySelector(".quiz-tilbake");
+    if (q.riktig !== -1 && j !== q.riktig) {
+      knapp.disabled = true; knapp.classList.add("feil");
+      tilbake.textContent = FEIL[steg.querySelectorAll(".feil").length % FEIL.length];
+      if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+      return;
+    }
+    steg.querySelectorAll("[data-svar]").forEach((b) => { b.disabled = true; });
+    knapp.classList.add("rett");
+    tilbake.textContent = q.rett; tilbake.classList.add("rett");
+    if (navigator.vibrate) navigator.vibrate(15);
+    setTimeout(() => {
+      minne.quiz = { ...minne.quiz, [navn]: i + 1 }; husk("quiz");
+      if (!quizFerdig(navn)) {
+        steg.classList.add("ut");
+        setTimeout(() => { steg.outerHTML = quizSporsmal(navn); }, reduser.matches ? 0 : 220);
+      } else { sistTilstand = ""; tikk(); }
+    }, reduser.matches ? 900 : 1900);
+  });
 
   function nedtellingDeler() {
     let ms = Math.max(0, tid(C.drar) - na());
@@ -254,7 +309,7 @@
   }
 
   const nesteLinje = (tekstFor, fra) => apen(fra)
-    ? `<p class="neste">${tekstFor} når du har holdt inne knappen på tavla.</p>`
+    ? `<p class="neste">${tekstFor} ${flyplassQuiz() || !quizFerdig("gate") ? "når du har svart på quizen" : "når du har holdt inne knappen på tavla"}.</p>`
     : `<p class="neste">${tekstFor} ${esc(fmtLang.format(tid(fra)))}.</p>`;
 
   function tegn() {
@@ -284,7 +339,8 @@
         : "Hvor vi skal, er en hemmelighet en stund til. Her kommer det beskjeder underveis, og pakkelista ligger nederst.";
 
     app.innerHTML = `
-      ${flyplass ? tavle() : nedtelling()}
+      ${flyplassQuiz() ? quizKort("flyplass", "Velkommen! Først en liten quiz") : flyplass ? tavle() : nedtelling()}
+      ${venter() && !flyplassQuiz() && !quizFerdig("gate") ? quizKort("gate", "Før du får vite det: tre spørsmål") : ""}
       <header class="intro">
         <h1>${tittel}</h1>
         <p>${ingress}</p>
@@ -327,7 +383,7 @@
       <footer class="bunn">God tur, og god jul.</footer>
     `;
     pakkStatus();
-    if (venter()) kobleHoldKnapp();
+    if (venter() && quizFerdig("gate")) kobleHoldKnapp();
     // Tavla snurrer inn første gang den vises i hver økt
     if (flyplass && !tegn.vist) { tegn.vist = true; snurrInn(); }
     sistAndre = andreNokkel();

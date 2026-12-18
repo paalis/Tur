@@ -513,3 +513,50 @@ body.hjemme .intro { padding-top: 28px; text-align: left; }
   pointer-events: none; overflow: visible;
 }
 .lapp .felt.bred { grid-column: 1 / -1; }
+
+/* ---------- Quiz før hver avsløring ---------- */
+.quiz {
+  margin-top: 14px; padding: 16px 14px 18px; border-radius: 10px;
+  background: var(--tavle); color: var(--flap-tekst);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 18px 40px -18px rgba(2, 6, 20, 0.7);
+  transition: background-color var(--tema);
+}
+body.hjemme .quiz { margin-top: 0; }
+.quiz-etikett {
+  margin: 0 0 14px; font: 700 0.85rem/1 var(--tittel); letter-spacing: 0.16em; text-transform: uppercase; color: var(--signal);
+}
+.quiz-topp { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.quiz-nr { font-size: 0.85rem; opacity: 0.65; }
+.quiz-prikker { display: flex; gap: 6px; }
+.quiz-prikker i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.15); transition: background-color 300ms var(--ease-out); }
+.quiz-prikker i.ok { background: var(--signal); }
+.quiz-prikker i.na { box-shadow: 0 0 0 1.5px var(--signal); }
+.quiz-sp { margin: 0 0 16px; font: 800 1.75rem/1.05 var(--tittel); text-wrap: balance; }
+.quiz-svar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.quiz-svar button {
+  min-height: 56px; padding: 8px 10px; border: 0; border-radius: 6px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 50%, rgba(0, 0, 0, 0.12) 50%, rgba(0, 0, 0, 0.04)),
+    var(--flap);
+  color: var(--flap-tekst); font: 700 1.15rem/1.1 var(--tittel); letter-spacing: 0.02em;
+  cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  transition: transform 160ms var(--ease-out), background-color 200ms var(--ease-out), color 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.quiz-svar button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .quiz-svar button:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--signal); } }
+.quiz-svar button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.quiz-svar button:disabled { cursor: default; }
+.quiz-svar button.feil { opacity: 0.35; text-decoration: line-through; animation: rist 320ms var(--ease-out); }
+.quiz-svar button.rett { background: var(--signal); color: var(--tavle); animation: sprett 360ms var(--ease-out); }
+.quiz-svar button:disabled:not(.rett):not(.feil) { opacity: 0.5; }
+@keyframes rist { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+@keyframes sprett { 40% { transform: scale(1.05); } }
+.quiz-tilbake { min-height: 1.5em; margin: 12px 0 0; font-size: 0.95rem; opacity: 0.8; }
+.quiz-tilbake.rett { color: var(--signal); opacity: 1; }
+.quiz-steg { animation: inn 320ms var(--ease-out) both; }
+.quiz-steg.ut { opacity: 0; transform: translateY(-6px); transition: opacity 200ms ease, transform 200ms ease; }
+@keyframes inn { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .quiz-steg { animation: tone 200ms ease both; }
+  .quiz-svar button.feil, .quiz-svar button.rett { animation: none; }
+}
