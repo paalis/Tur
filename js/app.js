@@ -2,7 +2,7 @@
   "use strict";
   const C = INNHOLD;
   const NOKKEL = new TextEncoder().encode("julegave-2026");
-  const LAGER = { pakket: "julegave-pakkeliste", sett: "julegave-sett", avslort: "julegave-avslort", quiz: "julegave-quiz" };
+  const LAGER = { pakket: "julegave-pakkeliste", sett: "julegave-sett", avslort: "julegave-avslort", quiz: "julegave-quiz", tips: "julegave-tips", vaer: "julegave-vaer" };
   const reduser = matchMedia("(prefers-reduced-motion: reduce)");
 
   // ---------- hjelpere ----------
@@ -10,7 +10,10 @@
     const b = Uint8Array.from(atob(kode), (c) => c.charCodeAt(0));
     return new TextDecoder().decode(b.map((x, i) => x ^ NOKKEL[i % NOKKEL.length]));
   };
-  const tekst = (v) => (v && v.__skjult ? avslor(v.__skjult) : v);
+  const tekst = (v) => {
+    const t = v && v.__skjult ? avslor(v.__skjult) : v;
+    return typeof t === "string" ? t.replace(/\{(\w+)\}/g, (hel, navn) => (C.tider[navn] ? fmtKlokke.format(tid(C.tider[navn])).replace(".", ":") : hel)) : t;
+  };
   const tid = (iso) => new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : iso + "+01:00");
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const les = (k, std) => { try { return JSON.parse(localStorage.getItem(k)) ?? std; } catch { return std; } };
@@ -21,6 +24,7 @@
   const fmtDag = new Intl.DateTimeFormat("nb-NO", { ...oslo, day: "numeric", month: "short" });
   const fmtKort = new Intl.DateTimeFormat("nb-NO", { ...oslo, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const fmtKlokke = new Intl.DateTimeFormat("nb-NO", { ...oslo, hour: "2-digit", minute: "2-digit" });
+  const fmtUkedag = new Intl.DateTimeFormat("nb-NO", { ...oslo, weekday: "long" });
 
   // ---------- forhåndsvisning (kun for giveren) ----------
   let forskyvning = 0, forhand = false;
@@ -39,7 +43,7 @@
   const apen = (iso) => na() >= tid(iso);
 
   // I forhåndsvisning lagres ingenting, så avsløringen kan testes om igjen
-  const minne = { pakket: les(LAGER.pakket, {}), sett: les(LAGER.sett, []), avslort: les(LAGER.avslort, false), quiz: les(LAGER.quiz, {}) };
+  const minne = { pakket: les(LAGER.pakket, {}), sett: les(LAGER.sett, []), avslort: les(LAGER.avslort, false), quiz: les(LAGER.quiz, {}), tips: les(LAGER.tips, false), vaer: les(LAGER.vaer, null) };
   const husk = (k) => { if (!forhand) lagre(LAGER[k], minne[k]); };
 
   // Alt som låses opp ved eller etter avsløringstidspunktet holdes skjult til hun har holdt inne knappen
@@ -100,18 +104,30 @@
 
   // ---------- andre avganger: gjør tavla levende ----------
   // Fast rutetabell per dag (samme hver gang hun åpner appen), status følger klokka.
-  const STEDER = ["København", "Amsterdam", "London", "Stockholm", "Bergen", "Stavanger", "Gran Canaria",
-    "Alicante", "Helsinki", "Kristiansand", "Ålesund", "Málaga", "Reykjavik", "Paris", "Berlin"];
+  // Værnes først, Gardermoen etter første etappe (tettere trafikk, gater med bokstav)
+  const FLYPLASSER = {
+    trd: { steder: ["København", "Amsterdam", "London", "Stockholm", "Bergen", "Stavanger", "Gran Canaria",
+      "Alicante", "Helsinki", "Kristiansand", "Ålesund", "Málaga", "Reykjavik", "Paris", "Berlin"],
+      fra: 5 * 60 + 40, mellom: [14, 22], gate: (r) => String(2 + Math.floor(r * 34)) },
+    osl: { steder: ["København", "Stockholm", "London", "Bergen", "Stavanger", "Trondheim", "Bodø", "Helsinki",
+      "Amsterdam", "Frankfurt", "Paris", "Alicante", "New York", "Kristiansand", "Riga", "Málaga", "Haugesund"],
+      fra: 6 * 60, mellom: [4, 9], gate: (r) => "ABCDEF"[Math.floor(r * 6)] + (1 + Math.floor((r * 997) % 1 * 20)) },
+  };
   const fmtDato = new Intl.DateTimeFormat("sv-SE", { ...oslo, year: "numeric", month: "2-digit", day: "2-digit" });
-  function rutetabell(dato) {
-    let frø = [...dato].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  function rutetabell(dato, kode) {
+    const f = FLYPLASSER[kode];
+    let frø = [...(dato + kode)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const tilfeldig = () => ((frø = (frø * 1664525 + 1013904223) >>> 0) / 2 ** 32);
     const liste = [];
-    for (let min = 5 * 60 + 40; min < 23 * 60; min += 14 + Math.floor(tilfeldig() * 22)) {
+    for (let min = f.fra; min < 23 * 60; min += f.mellom[0] + Math.floor(tilfeldig() * f.mellom[1])) {
       liste.push({
         tid: new Date(`${dato}T${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}:00+01:00`),
-        sted: STEDER[Math.floor(tilfeldig() * STEDER.length)],
-        gate: 2 + Math.floor(tilfeldig() * 34),
+        sted: (() => { // samme sted kommer ikke igjen blant de fire siste
+          let s, forsok = 0;
+          do { s = f.steder[Math.floor(tilfeldig() * f.steder.length)]; } while (liste.slice(-4).some((x) => x.sted === s) && ++forsok < 8);
+          return s;
+        })(),
+        gate: f.gate(tilfeldig()),
       });
     }
     return liste;
@@ -119,7 +135,8 @@
   function andreAvganger(antall = 4) {
     const n = na();
     const idag = fmtDato.format(n), imorgen = fmtDato.format(new Date(n.getTime() + 864e5));
-    return [...rutetabell(idag), ...rutetabell(imorgen)].filter((a) => a.tid > n).slice(0, antall).map((a) => {
+    const kode = forsteEtappe() ? "trd" : "osl";
+    return [...rutetabell(idag, kode), ...rutetabell(imorgen, kode)].filter((a) => a.tid > n).slice(0, antall).map((a) => {
       const igjen = (a.tid - n) / 6e4;
       const status = igjen < 10 ? "Gate stengt" : igjen < 20 ? "Siste opprop" : igjen < 35 ? "Boarding" : `Gate ${a.gate}`;
       return { ...a, status, klokke: fmtKlokke.format(a.tid).replace(".", ":") };
@@ -212,7 +229,7 @@
   const FEIL = ["Nesten! Prøv en gang til.", "Neida. Prøv igjen!", "Godt forsøk, men nei."];
   app.addEventListener("click", (e) => {
     const knapp = e.target.closest("[data-svar]");
-    if (!knapp || knapp.disabled) return;
+    if (!knapp || knapp.disabled || knapp.closest(".quiz-steg.ut")) return;
     const navn = knapp.dataset.quiz;
     const i = minne.quiz[navn] || 0, q = QUIZ[navn][i];
     const j = Number(knapp.dataset.svar);
@@ -228,11 +245,13 @@
     tilbake.textContent = q.rett; tilbake.classList.add("rett");
     if (navigator.vibrate) navigator.vibrate(15);
     setTimeout(() => {
-      minne.quiz = { ...minne.quiz, [navn]: i + 1 }; husk("quiz");
-      if (!quizFerdig(navn)) {
-        steg.classList.add("ut");
-        setTimeout(() => { steg.outerHTML = quizSporsmal(navn); }, reduser.matches ? 0 : 220);
-      } else { sistTilstand = ""; tikk(); }
+      minne.quiz = { ...minne.quiz, [navn]: Math.max(minne.quiz[navn] || 0, i + 1) }; husk("quiz");
+      // Ble siden tegnet på nytt i mellomtiden, tegnes alt fra lagret fremdrift
+      if (quizFerdig(navn) || !steg.isConnected) { sistTilstand = ""; tikk(); return; }
+      steg.classList.add("ut");
+      setTimeout(() => {
+        if (steg.isConnected) steg.outerHTML = quizSporsmal(navn); else { sistTilstand = ""; tikk(); }
+      }, reduser.matches ? 0 : 220);
     }, reduser.matches ? 900 : 1900);
   });
 
@@ -267,6 +286,131 @@
           <dl class="felter">${felt}</dl>
           <ul class="lapp-bunn">${C.holdAv.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
         </div>
+      </section>`;
+  }
+
+  // ---------- legg appen på hjem-skjermen ----------
+  const frittstaende = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let installer = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installer = e; sistTilstand = ""; tikk(); });
+  addEventListener("appinstalled", () => { minne.tips = true; husk("tips"); sistTilstand = ""; tikk(); });
+
+  function tips() {
+    if (frittstaende || minne.tips || !matchMedia("(pointer: coarse)").matches) return "";
+    const hvordan = installer
+      ? `<button type="button" class="tips-knapp" data-installer>Legg til på hjem-skjermen</button>`
+      : ios
+        ? `<p>Trykk på Del-knappen nederst i Safari og velg «Legg til på Hjem-skjerm».</p>`
+        : `<p>Åpne menyen i nettleseren og velg «Legg til på startskjermen».</p>`;
+    return `
+      <aside class="tips" aria-label="Tips">
+        <button type="button" class="tips-lukk" data-lukk-tips aria-label="Lukk tipset">×</button>
+        <h2>Ha den klar på telefonen</h2>
+        <p>Legg appen på hjem-skjermen, så åpner den som en vanlig app og virker også uten nett.</p>
+        ${hvordan}
+      </aside>`;
+  }
+  app.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-lukk-tips]")) { minne.tips = true; husk("tips"); e.target.closest(".tips").remove(); }
+    if (e.target.closest("[data-installer]") && installer) {
+      installer.prompt();
+      const { outcome } = await installer.userChoice;
+      installer = null;
+      if (outcome === "accepted") { minne.tips = true; husk("tips"); }
+      sistTilstand = ""; tikk();
+    }
+  });
+
+  // ---------- vær og nordlysvarsel (først etter avsløringen) ----------
+  const VAERTEKST = {
+    clearsky: "Klarvær", fair: "Lettskyet", partlycloudy: "Delvis skyet", cloudy: "Skyet", fog: "Tåke",
+    lightrain: "Lett regn", rain: "Regn", heavyrain: "Kraftig regn",
+    lightsleet: "Lett sludd", sleet: "Sludd", heavysleet: "Kraftig sludd",
+    lightsnow: "Lett snø", snow: "Snø", heavysnow: "Kraftig snø",
+    lightrainshowers: "Lette regnbyger", rainshowers: "Regnbyger", heavyrainshowers: "Kraftige regnbyger",
+    lightsleetshowers: "Lette sluddbyger", sleetshowers: "Sluddbyger", heavysleetshowers: "Kraftige sluddbyger",
+    lightsnowshowers: "Lette snøbyger", snowshowers: "Snøbyger", heavysnowshowers: "Kraftige snøbyger",
+  };
+  const vaertekst = (kode) => {
+    if (!kode) return "";
+    const k = kode.replace(/_(day|night|polartwilight)$/, "");
+    return (VAERTEKST[k.replace("andthunder", "")] || "Skiftende") + (k.includes("thunder") ? " og torden" : "");
+  };
+  const vaerAktuelt = () => erAvslort() && na() < tid(C.hjemkomst) && C.destinasjon.koord;
+  let vaerHenter = false, vaerFeil = false, sistForsok = 0;
+
+  async function hentVaer() {
+    if (vaerHenter) return;
+    if (vaerFeil ? Date.now() - sistForsok < 6e4 : minne.vaer && Date.now() - minne.vaer.hentet < 30 * 6e4) return;
+    vaerHenter = true; sistForsok = Date.now();
+    const [lat, lon] = tekst(C.destinasjon.koord).split(",");
+    try {
+      const svar = await fetch(`api/vaer?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`);
+      if (!svar.ok) throw new Error(svar.status);
+      minne.vaer = { ...(await svar.json()), hentet: Date.now() };
+      lagre(LAGER.vaer, minne.vaer); // lagres også i forhåndsvisning: det er bare værdata
+      vaerFeil = false;
+    } catch { vaerFeil = true; }
+    vaerHenter = false;
+    const el = document.getElementById("vaer");
+    if (el) el.outerHTML = vaerSeksjon();
+  }
+
+  // Netter fra kl. 18 til 02, så lenge vi er der. Sjansen vurderes ut fra skydekke og Kp-indeks.
+  function netter(data) {
+    const timer = (data.timer || []).map((x) => ({ ...x, t: new Date(x.tid) }));
+    const kp = (data.kp || []).map((x) => ({ ...x, t: new Date(x.tid) }));
+    const ut = [], n = na();
+    const dag = new Date(n.getTime() - 2 * 36e5); // før kl. 02 hører natta til gårsdagen
+    for (let i = 0; i < 4 && ut.length < 3; i++) {
+      const dato = fmtDato.format(new Date(dag.getTime() + i * 864e5));
+      const start = tid(`${dato}T18:00`), slutt = new Date(start.getTime() + 8 * 36e5);
+      if (slutt <= n || start >= new Date(tid(C.hjemreise).getTime() - 3 * 36e5)) continue;
+      const sky = timer.filter((x) => x.t >= start && x.t < slutt && x.sky != null);
+      if (!sky.length) continue;
+      const skyer = Math.round(sky.reduce((a, x) => a + x.sky, 0) / sky.length);
+      const kpVerdier = kp.filter((x) => x.t < slutt && x.t.getTime() + 3 * 36e5 > start.getTime()).map((x) => x.kp);
+      const maksKp = kpVerdier.length ? Math.max(...kpVerdier) : null;
+      let sjanse, niva;
+      if (skyer >= 80) { sjanse = "Lite sannsynlig, mye skyer"; niva = 0; }
+      else if (maksKp == null) { sjanse = skyer < 40 ? "Klar himmel – hold øye med himmelen" : "Usikkert, en del skyer"; niva = skyer < 40 ? 2 : 1; }
+      else if (maksKp >= 3 && skyer < 50) { sjanse = "Gode sjanser"; niva = 3; }
+      else if (maksKp >= 2 && skyer < 70) { sjanse = "Brukbare sjanser"; niva = 2; }
+      else { sjanse = "Små sjanser"; niva = 1; }
+      const navn = i === 0 ? "I kveld" : i === 1 ? "I morgen kveld" : fmtUkedag.format(start).replace(/^./, (c) => c.toUpperCase());
+      ut.push({ navn, skyer, kp: maksKp, sjanse, niva });
+    }
+    return ut;
+  }
+
+  function vaerSeksjon() {
+    const d = minne.vaer;
+    let innhold;
+    if (!d || !d.na) {
+      innhold = `<p class="neste">${vaerFeil ? "Fikk ikke hentet været akkurat nå. Prøver igjen om litt." : "Henter vær og nordlysvarsel …"}</p>`;
+    } else {
+      const liste = netter(d);
+      innhold = `
+        <div class="vaer-na">
+          <span class="vaer-temp">${Math.round(d.na.temp)}°</span>
+          <div><strong>${esc(vaertekst(d.na.symbol))}</strong><span>Vind ${Math.round(d.na.vind)} m/s</span></div>
+        </div>
+        ${liste.length ? `<h3 class="kategori">Nordlysvarsel</h3>
+        <ul class="nordlysvarsel">${liste.map((x) => `
+          <li data-niva="${x.niva}">
+            <span class="nv-dag">${esc(x.navn)}</span>
+            <span class="nv-sjanse">${esc(x.sjanse)}</span>
+            <span class="nv-maler" aria-hidden="true">${[1, 2, 3].map((j) => `<i class="${j <= x.niva ? "pa" : ""}"></i>`).join("")}</span>
+            <span class="nv-detalj">Skydekke ${x.skyer} %${x.kp != null ? ` · Kp ${x.kp.toFixed(1).replace(".", ",")}` : ""}</span>
+          </li>`).join("")}
+        </ul>` : ""}
+        <p class="kilde">Oppdatert ${esc(fmtKlokke.format(new Date(d.hentet)))}. Data fra MET Norway og NOAA SWPC. Nordlys er aldri garantert, men best mellom kl. 18 og 02 med klar himmel og lite lys.</p>`;
+    }
+    return `
+      <section class="seksjon vaer" id="vaer">
+        <h2>Været i ${esc(tekst(C.destinasjon.navn))}</h2>
+        ${innhold}
       </section>`;
   }
 
@@ -345,7 +489,9 @@
         <h1>${tittel}</h1>
         <p>${ingress}</p>
       </header>
+      ${tips()}
       ${flyplass ? billett() : gavelapp()}
+      ${vaerAktuelt() ? vaerSeksjon() : ""}
 
       <section class="seksjon">
         <h2>Beskjeder</h2>
@@ -384,6 +530,7 @@
     `;
     pakkStatus();
     if (venter() && quizFerdig("gate")) kobleHoldKnapp();
+    if (vaerAktuelt()) hentVaer();
     // Tavla snurrer inn første gang den vises i hver økt
     if (flyplass && !tegn.vist) { tegn.vist = true; snurrInn(); }
     sistAndre = andreNokkel();
@@ -464,6 +611,8 @@
 
   // ---------- klokka ----------
   function tikk() {
+    if (document.hidden) return;
+    if (vaerAktuelt()) hentVaer(); // henter på nytt hver halvtime
     const t = tilstand();
     if (t !== sistTilstand) { sistTilstand = t; tegn(); return; }
     const nt = document.getElementById("nedtelling"); if (nt) nt.innerHTML = nedtellingHtml();
@@ -477,6 +626,16 @@
     }
   }
 
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) tikk(); });
+  // Animasjonene står stille når appen ikke vises, og eldre telefoner får et lettere nordlys
+  document.addEventListener("visibilitychange", () => {
+    document.body.classList.toggle("pause", document.hidden);
+    if (!document.hidden) tikk();
+  });
+  if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2) document.body.classList.add("lett");
+
+  // Lagrer appen på telefonen så den virker uten nett (ikke ved lokal testing)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
   sjekkForhand().finally(() => { tikk(); setInterval(tikk, 1000); });
 })();

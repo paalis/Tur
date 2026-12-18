@@ -4,21 +4,37 @@ const s = (kode) => ({ __skjult: kode });
 // Se alle med:   node verktoy/skjul.mjs --vis-alt
 // Tider er norsk tid. Ikke åpne denne fila foran henne :)
 
+// Alle tider på ett sted. Endres flyene, er det bare her det må rettes:
+// tekstene henter klokkeslett herfra med {navn}, f.eks. {videre}.
+const TIDER = {
+  vekking:   "2027-01-08T04:15",
+  drar:      "2027-01-08T04:50", // vi drar hjemmefra
+  flyplass:  "2027-01-08T05:20", // fremme på Værnes
+  avreise:   "2027-01-08T06:25",
+  avsloring: "2027-01-08T07:55", // 40 min før andre etappe
+  videre:    "2027-01-08T08:35",
+  landing:   "2027-01-08T10:35",
+  hjemreise: "2027-01-10T18:15",
+  hjemkomst: "2027-01-10T22:00",
+};
+
 const INNHOLD = {
+  tider: TIDER,
   til: "deg",
   fra: "meg",
 
   // Når destinasjonen avsløres og hva den er
-  destinasjon: { fra: "2027-01-08T07:55", navn: s("PgcDCBSizg==") },
+  // koord brukes til vær og nordlysvarsel etter avsløringen
+  destinasjon: { fra: TIDER.avsloring, navn: s("PgcDCBSizg=="), koord: s("XExCU1NYQEkcCh4LA1xF") },
 
   // Hjemme: nedtelling og gavelapp, uten et ord om fly.
   // Flyplass: tavla og billetten dukker opp først når vi er på Værnes.
-  drar: "2027-01-08T04:50",     // vi drar hjemmefra
-  flyplass: "2027-01-08T05:20", // fremme på Værnes
-
-  avreise: "2027-01-08T06:25",
-  videre: "2027-01-08T08:35",   // Andre etappe. Avsløringen kommer 40 min før.
-  hjemkomst: "2027-01-10T22:00",
+  drar: TIDER.drar,
+  flyplass: TIDER.flyplass,
+  avreise: TIDER.avreise,
+  videre: TIDER.videre,
+  hjemreise: TIDER.hjemreise,
+  hjemkomst: TIDER.hjemkomst,
 
   // Gavelappen som vises hjemme. «Hvor» er sladdet.
   lapp: [
@@ -55,11 +71,11 @@ const INNHOLD = {
 
   // Kort som låses opp underveis
   tidslinje: [
-    { fra: "2027-01-07T18:00", tittel: s("I1UBChUGEwsNRllWWgMS"), tekst: s("PBAHDgITHQlCWVtTFhgcAgICE1YOQRwQAgJQRFlLRzcfRUlAUUAWAh8JCAoEEBdMEgAGDF9FQkUrBBECDVRCU1tKHgCmwRMYAA1bEFlADxkISUcOEUVBV1dVFg4QC0UTCBIJRFUR") },
-    { fra: "2027-01-08T05:20", tittel: s("PBAADggMGwBDEkRbWkojr8MVDxMWDdCsutnS+g=="), tekst: s("JLbJRQwAGEVJRxBBU0oUGgIGDxEWWVNGXldKttQTAhMFEQMSeERZGFUaDEcSHQRBHhBU9c8HTAESQQAMWVcQQVgLBxhLRyYZAQ1GRUAX") },
-    { fra: "2027-01-08T07:55", tittel: s("PBxMFgwAGkVZW1wSYhgaARak2VdFz66Y"), tekst: s("PgcJRQMAEQBfElkSeAUHCAAJElY1TEBZQRaI9f9FCggSEQ1bEF/10gcHABMIEgQBEl1XUkoGBgQJEhNFS11CElgFBwgJHhJYRWteSVdCSgMFAQITE0VK8ZVAFlpNVlZSQRAXTBJ/QVoFWUwKAEEADA1eUVxSDwdMDEc1BApAQfOKFltFVlZSTw==") },
-    { fra: "2027-01-08T10:35", tittel: s("PBAADggMGwBDEkRbWkohHgoKErXd"), tekst: s("IhAeRQwOGwhIQBBbWAwaTAoKQRkTSEBeU0IeHAICAg9WTWxbQlBYCFUAAAAGExYNW15cFhkQAgAVBF9L") },
-    { fra: "2027-01-10T12:00", tittel: s("Ih8JCBUEHxZIElkSXRwQAAE="), tekst: s("LBkVABNBHg9IXxBV9c8HTFRfW0dQDVRCUxY+BwMIFKLOSQ1fVVYWqdwCRQoEGglCX1xTWA4cAgJJQSAMDVdCEkIDGQ4EDARWFe6XEGT1zAcCABRBRFcXAgAc") },
+    { fra: "2027-01-07T18:00", tittel: s("I1UBChUGEwsNRllWWgMS"), tekst: s("PBAHDgITHQlCWVtTFhgcAgICE1YOQRwQSUAPHgcMCQYLSw1kWRJSGBQeRQ8LEwhAV1ZAV0oOCBcGEwtLDX5VVVFKEx4ECkEdCe6UQlxTShxMDhEEGgEBEl9VFgYQCwJHBRMCDUZZVloDEk0=") },
+    { fra: TIDER.flyplass, tittel: s("PBAADggMGwBDEkRbWkojr8MVDxMWDdCsutnS+g=="), tekst: s("JLbJRQwAGEVJRxBBU0oUGgIGDxEWWVNGXldKttQTAhMFEQMSeERZGFUaDEcSHQRBHhBU9c8HTAESQQAMWVcQQVgLBxhLRyYZAQ1GRUAX") },
+    { fra: TIDER.avsloring, tittel: s("PBxMFgwAGkVZW1wSYhgaARak2VdFz66Y"), tekst: s("PgcJRQMAEQBfElkSeAUHCAAJElY1TEBZQRaI9f9FCggSEQ1bEF/10gcHABMIEgQBEl1XUkoGBgQJEhNFS11CElgFBwgJHhJYRWteSVdCSgMFAQITE0VK8ZVAFhEDBQECExMYDVRCUxYlBgAKS0EZAg1EWRJaCxsIABVBH0V5QF9fRanNTB4LABgBRFxXTxg=") },
+    { fra: TIDER.landing, tittel: s("PBAADggMGwBDEkRbWkohHgoKErXd"), tekst: s("IhAeRQwOGwhIQBBbWAwaTAoKQRkTSEBeU0IeHAICAg9WTWxbQlBYCFUAAAAGExYNW15cFhkQAgAVBF9L") },
+    { fra: "2027-01-10T12:00", tittel: s("Ih8JCBUEHxZIElkSXRwQAAE="), tekst: s("LBkVABNBHg9IXxBV9c8HTB4PCxMIX1dZQVMXVQoXBkEiF0JfQ/GORlUBAANBtcxDEl1XWgYaAQkGDxIMQ1UeEmADVQkXRxUfCU9TW1cWGrbJRTGi0BdDV0MSTQIfCQgMDhsWWU8e") },
   ],
 
   // Quiz før hver avsløring: på Værnes før tavla vises, og ved gaten før knappen.
