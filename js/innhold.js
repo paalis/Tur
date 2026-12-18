@@ -17,7 +17,7 @@ const INNHOLD = {
   flyplass: "2027-01-08T05:20", // fremme på Værnes
 
   avreise: "2027-01-08T06:25",
-  videre: "2027-01-08T08:35",   // Oslo–Tromsø. Avsløringen kommer 40 min før.
+  videre: "2027-01-08T08:35",   // Andre etappe. Avsløringen kommer 40 min før.
   hjemkomst: "2027-01-10T22:00",
 
   // Gavelappen som vises hjemme. «Hvor» er sladdet.
